@@ -155,23 +155,30 @@ export function AppShell() {
       {/* Main Content */}
       <div className="flex-1 md:pl-64 flex flex-col min-h-screen">
         {/* Mobile Top Bar */}
-        <header className="md:hidden sticky top-0 z-30 h-14 px-4 border-b border-[#262B31] bg-[#0B0D0E]/95 backdrop-blur flex items-center justify-between">
+        <header className="md:hidden sticky top-0 z-30 h-16 px-4 border-b border-white/[0.08] bg-[#090B0C]/95 backdrop-blur-xl flex items-center justify-between">
           <button
             onClick={() => navigate('/dashboard')}
             className="flex items-center cursor-pointer"
           >
-            <SettlrLogo size="sm" showSubtitle={false} />
+            <SettlrLogo size="sm" />
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {installPrompt && (
               <button
                 onClick={handleInstall}
-                className="px-2.5 py-1 rounded-lg bg-[#C8FF29]/15 text-[#C8FF29] text-xs font-medium flex items-center gap-1"
+                className="px-2.5 py-1.5 rounded-xl bg-[#C8FF29]/15 text-[#C8FF29] text-xs font-medium flex items-center gap-1"
               >
-                <Download className="h-3 w-3" />
+                <Download className="h-3.5 w-3.5" />
                 Install
               </button>
             )}
+            <button
+              onClick={() => navigate('/activity')}
+              aria-label="Activity"
+              className="p-2 rounded-xl border border-white/[0.08] bg-[#111417] text-[#8B949E] hover:text-[#F5F7F8]"
+            >
+              <Activity className="h-4 w-4" />
+            </button>
             <button onClick={() => navigate('/profile')} className="cursor-pointer">
               <Avatar name={displayName} src={profile?.avatar_url} size="sm" />
             </button>
@@ -191,7 +198,7 @@ export function AppShell() {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 border-t border-[#262B31] bg-[#0B0D0E]/95 backdrop-blur px-2 flex items-center justify-around">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 h-[68px] pb-[env(safe-area-inset-bottom)] border-t border-white/[0.08] bg-[#090B0C]/95 backdrop-blur-xl px-2 flex items-center justify-around">
         <NavLink
           to="/dashboard"
           className={({ isActive }) =>
