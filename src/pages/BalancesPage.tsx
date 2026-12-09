@@ -13,7 +13,7 @@ import {
   simplifyDebts,
   type SimplifiedDebt,
 } from '@/lib/finance';
-import { formatINR } from '@/lib/utils';
+import { formatINR, getDisplayName } from '@/lib/utils';
 import type { Group, GroupMember } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -125,10 +125,12 @@ export function BalancesPage() {
                   ) : (
                     <div className="space-y-2">
                       {simplified.map((debt, idx) => {
-                        const fromName =
-                          members[debt.fromUserId]?.profile?.name || 'Member';
-                        const toName =
-                          members[debt.toUserId]?.profile?.name || 'Member';
+                        const fromName = getDisplayName(
+                          members[debt.fromUserId]?.profile
+                        );
+                        const toName = getDisplayName(
+                          members[debt.toUserId]?.profile
+                        );
 
                         return (
                           <div
@@ -176,7 +178,7 @@ export function BalancesPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                     {Object.entries(balances).map(([uid, net]) => {
                       const m = members[uid];
-                      const name = m?.profile?.name || 'Member';
+                      const name = getDisplayName(m?.profile);
                       return (
                         <div
                           key={uid}
