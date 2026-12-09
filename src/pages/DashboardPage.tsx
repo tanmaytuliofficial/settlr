@@ -106,7 +106,16 @@ export function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Hey, {getDisplayName(profile).split(' ')[0]}
+            Hey,{' '}
+            {
+              getDisplayName(
+                profile ?? {
+                  name: user?.user_metadata?.name as string | undefined,
+                  full_name: user?.user_metadata?.full_name as string | undefined,
+                  email: user?.email,
+                }
+              ).split(' ')[0]
+            }
           </h1>
           <p className="text-sm text-[#939CA6]">
             Here is your group expense summary across {activeGroups.length} active{' '}
