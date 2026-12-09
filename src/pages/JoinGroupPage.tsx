@@ -23,10 +23,12 @@ export function JoinGroupPage() {
       .then((groupId) => {
         navigate(`/groups/${groupId}`, { replace: true });
       })
-      .catch((err) => {
-        setError(
-          err instanceof Error ? err.message : 'Failed to join group.'
-        );
+      .catch((err: unknown) => {
+        const msg =
+          err && typeof err === 'object' && 'message' in err
+            ? String((err as { message: string }).message)
+            : 'Failed to join group.';
+        setError(msg);
       });
   }, [authLoading, user, token, navigate]);
 

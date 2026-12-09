@@ -93,10 +93,12 @@ export function GroupsPage() {
       setInviteInput('');
       setShowJoin(false);
       navigate(`/groups/${groupId}`);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Invalid or expired invite link.'
-      );
+    } catch (err: unknown) {
+      const msg =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: string }).message)
+          : 'Invalid or expired invite link.';
+      setError(msg);
     } finally {
       setSubmitting(false);
     }
