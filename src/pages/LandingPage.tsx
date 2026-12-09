@@ -5,9 +5,13 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Github,
+  Linkedin,
   Scale,
+  Send,
   Sparkles,
   Split,
+  Twitter,
   Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -362,8 +366,104 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.08] py-6 px-4 text-center text-xs text-[#8B949E]">
-        SETTLR · Built for HackLab · Spend together. Settle smarter.
+      <footer className="border-t border-white/[0.08] bg-[#090B0C] pt-14 pb-10 px-4 md:px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between gap-10 pb-12 border-b border-white/[0.08]">
+            <div className="max-w-sm space-y-4">
+              <SettlrLogo />
+              <p className="text-xs text-[#8B949E] leading-relaxed">
+                Settlr is a modern group expense platform by HackLab — built for
+                squads, hackathon teams, trips, and communities to split bills
+                fairly and settle smarter.
+              </p>
+              <div className="flex items-center gap-2.5 pt-1">
+                <a
+                  href="https://github.com/tanmaytuliofficial/settlr"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub"
+                  className="h-9 w-9 rounded-xl border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
+                >
+                  <Github className="h-4 w-4" />
+                </a>
+                <a
+                  href="https://hacklab-5tg.pages.dev"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Twitter"
+                  className="h-9 w-9 rounded-xl border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
+                >
+                  <Twitter className="h-4 w-4" />
+                </a>
+                <a
+                  href="https://hacklab-5tg.pages.dev"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  className="h-9 w-9 rounded-xl border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
+                >
+                  <Linkedin className="h-4 w-4" />
+                </a>
+                <a
+                  href="https://hacklab-5tg.pages.dev"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Community"
+                  className="h-9 w-9 rounded-xl border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
+                >
+                  <Send className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+
+            <div className="md:text-right">
+              <div className="text-[11px] font-semibold tracking-widest uppercase text-[#656E78] mb-4">
+                PRODUCT
+              </div>
+              <ul className="space-y-2.5 text-xs text-[#8B949E]">
+                <li>
+                  <Link to="/dashboard" className="hover:text-[#F5F7F8] transition-colors">
+                    Overview
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/groups" className="hover:text-[#F5F7F8] transition-colors">
+                    My Groups
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/balances" className="hover:text-[#F5F7F8] transition-colors">
+                    Balances
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/settle" className="hover:text-[#F5F7F8] transition-colors">
+                    Settle Up
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/auth" className="hover:text-[#F5F7F8] transition-colors">
+                    Sign In
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href="https://hacklab-5tg.pages.dev"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#C8FF29] transition-colors"
+                  >
+                    HackLab Portal
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-6 text-xs text-[#656E78]">
+            © {new Date().getFullYear()} Settlr by HackLab. All rights reserved.
+          </div>
+        </div>
       </footer>
     </div>
   );
