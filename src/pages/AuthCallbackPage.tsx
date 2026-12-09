@@ -20,15 +20,21 @@ export function AuthCallbackPage() {
     }
 
     if (accessToken && refreshToken) {
-      supabase.auth
-        .setSession({ access_token: accessToken, refresh_token: refreshToken })
-        .then(({ error: sessionErr }) => {
-          if (sessionErr) {
-            setError(sessionErr.message);
-          } else {
-            navigate('/dashboard', { replace: true });
-          }
-        });
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) {
+          navigate('/dashboard', { replace: true });
+          return;
+        }
+        supabase.auth
+          .setSession({ access_token: accessToken, refresh_token: refreshToken })
+          .then(({ error: sessionErr }) => {
+            if (sessionErr) {
+              setError(sessionErr.message);
+            } else {
+              navigate('/dashboard', { replace: true });
+            }
+          });
+      });
       return;
     }
 
