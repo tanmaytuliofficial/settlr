@@ -48,9 +48,13 @@ export function DashboardPage() {
         setGroups(userGroups);
         setExpenses(allExpenses);
         setSettlements(allSettlements);
-      } catch (err) {
+      } catch (err: unknown) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'Failed to load dashboard.');
+        const msg =
+          err && typeof err === 'object' && 'message' in err
+            ? String((err as { message: string }).message)
+            : 'Failed to load dashboard.';
+        setError(msg);
       } finally {
         if (active) setLoading(false);
       }
@@ -122,47 +126,57 @@ export function DashboardPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-[#FF5C5C]/30 bg-[#FF5C5C]/10 p-3 text-xs text-[#FF5C5C]">
-          {error}
+        <div className="rounded-2xl border border-[#FF5C5C]/30 bg-[#FF5C5C]/10 p-4 text-xs text-[#FF5C5C] space-y-1">
+          <div className="font-semibold">Database connection issue</div>
+          <div className="opacity-90">{error}</div>
+          {error.includes('does not exist') && (
+            <div className="text-[#F5F7F8]/80 pt-1">
+              Run <code className="font-mono">supabase/migrations/001_initial_schema.sql</code> in your Supabase SQL Editor, then refresh.
+            </div>
+          )}
         </div>
       )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
+        <Card className="glass-card">
           <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-[#939CA6]">
+            <div className="flex items-center justify-between text-xs text-[#8B949E]">
               <span>Total You Owe</span>
-              <ArrowUpRight className="h-4 w-4 text-[#FF5C5C]" />
+              <div className="h-7 w-7 rounded-lg bg-[#FF5C5C]/10 flex items-center justify-center">
+                <ArrowUpRight className="h-4 w-4 text-[#FF5C5C]" />
+              </div>
             </div>
-            <div className="mt-2 text-2xl font-bold text-[#FF5C5C]">
+            <div className="mt-3 text-2xl font-bold font-mono-num text-[#FF5C5C]">
               {formatINR(totalYouOwe)}
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="glass-card">
           <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-[#939CA6]">
+            <div className="flex items-center justify-between text-xs text-[#8B949E]">
               <span>Total Owed to You</span>
-              <ArrowDownLeft className="h-4 w-4 text-[#34D399]" />
+              <div className="h-7 w-7 rounded-lg bg-[#34D399]/10 flex items-center justify-center">
+                <ArrowDownLeft className="h-4 w-4 text-[#34D399]" />
+              </div>
             </div>
-            <div className="mt-2 text-2xl font-bold text-[#34D399]">
+            <div className="mt-3 text-2xl font-bold font-mono-num text-[#34D399]">
               {formatINR(totalOwedToYou)}
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="glass-card">
           <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-[#939CA6]">
+            <div className="flex items-center justify-between text-xs text-[#8B949E]">
               <span>Your Net Balance</span>
               <Badge variant={netBalance >= 0 ? 'lime' : 'danger'}>
                 {netBalance >= 0 ? 'In Credit' : 'In Debt'}
               </Badge>
             </div>
             <div
-              className={`mt-2 text-2xl font-bold ${
+              className={`mt-3 text-2xl font-bold font-mono-num ${
                 netBalance >= 0 ? 'text-[#C8FF29]' : 'text-[#FF5C5C]'
               }`}
             >
