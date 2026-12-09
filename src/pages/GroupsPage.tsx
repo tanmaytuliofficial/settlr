@@ -72,8 +72,12 @@ export function GroupsPage() {
       setImageFile(null);
       setShowCreate(false);
       navigate(`/groups/${created.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create group.');
+    } catch (err: unknown) {
+      const msg =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: string }).message)
+          : 'Failed to create group.';
+      setError(msg);
     } finally {
       setSubmitting(false);
     }
