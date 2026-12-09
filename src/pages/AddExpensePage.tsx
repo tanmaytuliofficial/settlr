@@ -11,7 +11,7 @@ import {
   uploadFile,
 } from '@/lib/api';
 import { computeSplit } from '@/lib/finance';
-import { formatINR, paiseToRupeesInput, rupeesToPaise } from '@/lib/utils';
+import { formatINR, getDisplayName, paiseToRupeesInput, rupeesToPaise } from '@/lib/utils';
 import {
   EXPENSE_CATEGORIES,
   type ExpenseCategory,
@@ -346,7 +346,7 @@ export function AddExpensePage() {
                 >
                   {members.map((m) => (
                     <option key={m.user_id} value={m.user_id}>
-                      {m.profile?.name || m.profile?.email || 'Member'}
+                      {getDisplayName(m.profile)}
                     </option>
                   ))}
                 </select>
@@ -440,7 +440,7 @@ export function AddExpensePage() {
                         className="accent-[#C8FF29] h-4 w-4 rounded"
                       />
                       <span className="text-sm truncate">
-                        {m.profile?.name || m.profile?.email || 'Member'}
+                        {getDisplayName(m.profile)}
                       </span>
                     </label>
 
