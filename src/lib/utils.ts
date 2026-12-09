@@ -29,6 +29,17 @@ export function paiseToRupeesInput(paise: number): string {
   return (paise / 100).toFixed(paise % 100 === 0 ? 0 : 2);
 }
 
+export function getDisplayName(
+  profile?: { name?: string | null; full_name?: string | null; email?: string | null } | null
+): string {
+  return (
+    profile?.name?.trim() ||
+    profile?.full_name?.trim() ||
+    profile?.email?.split('@')[0] ||
+    'Member'
+  );
+}
+
 export function getInitials(name: string): string {
   if (!name) return '?';
   const parts = name.trim().split(/\s+/);

@@ -15,7 +15,7 @@ import {
   fetchUserGroups,
 } from '@/lib/api';
 import { calculateMemberBalances, simplifyDebts } from '@/lib/finance';
-import { formatINR } from '@/lib/utils';
+import { formatINR, getDisplayName } from '@/lib/utils';
 import type { Expense, Group, Settlement } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -106,7 +106,7 @@ export function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Hey, {profile?.name?.split(' ')[0] || 'there'}
+            Hey, {getDisplayName(profile).split(' ')[0]}
           </h1>
           <p className="text-sm text-[#939CA6]">
             Here is your group expense summary across {activeGroups.length} active{' '}
@@ -273,7 +273,7 @@ export function DashboardPage() {
                         {exp.title}
                       </div>
                       <div className="text-xs text-[#939CA6]">
-                        Paid by {exp.payer?.name || 'Member'} · {exp.category}
+                        Paid by {getDisplayName(exp.payer)} · {exp.category}
                       </div>
                     </div>
                     <div className="text-sm font-semibold text-[#F5F7F8] shrink-0 ml-3">

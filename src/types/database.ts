@@ -22,7 +22,8 @@ export type ActivityActionType =
 
 export interface Profile {
   id: string;
-  name: string;
+  name?: string;
+  full_name?: string;
   email: string;
   avatar_url: string | null;
   upi_id: string | null;

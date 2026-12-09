@@ -44,11 +44,14 @@ export function ActivityPage() {
     let active = true;
     async function load() {
       setLoading(true);
-      const groups = await fetchUserGroups(user!.id);
-      const data = await fetchActivityLogs(groups.map((g) => g.id));
-      if (active) {
-        setLogs(data);
-        setLoading(false);
+      try {
+        const groups = await fetchUserGroups(user!.id);
+        const data = await fetchActivityLogs(groups.map((g) => g.id));
+        if (active) setLogs(data);
+      } catch {
+        if (active) setLogs([]);
+      } finally {
+        if (active) setLoading(false);
       }
     }
     load();

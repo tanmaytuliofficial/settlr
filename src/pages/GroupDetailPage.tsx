@@ -19,7 +19,7 @@ import {
   fetchGroupSettlements,
 } from '@/lib/api';
 import { calculateMemberStats } from '@/lib/finance';
-import { formatINR } from '@/lib/utils';
+import { formatINR, getDisplayName } from '@/lib/utils';
 import type { Expense, Group, GroupMember, Settlement } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -227,13 +227,13 @@ export function GroupDetailPage() {
                       <td className="py-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar
-                            name={m.profile?.name || 'Member'}
+                            name={getDisplayName(m.profile)}
                             src={m.profile?.avatar_url}
                             size="sm"
                           />
                           <div>
                             <div className="font-medium text-[#F5F7F8]">
-                              {m.profile?.name || 'Member'}
+                              {getDisplayName(m.profile)}
                             </div>
                             <div className="text-[11px] text-[#939CA6]">
                               {m.role}
@@ -290,7 +290,7 @@ export function GroupDetailPage() {
                   <div>
                     <div className="text-sm font-medium">{exp.title}</div>
                     <div className="text-xs text-[#939CA6]">
-                      Paid by {exp.payer?.name || 'Member'} · {exp.expense_date} ·{' '}
+                      Paid by {getDisplayName(exp.payer)} · {exp.expense_date} ·{' '}
                       {exp.category}
                     </div>
                   </div>
