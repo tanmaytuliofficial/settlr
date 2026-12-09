@@ -26,7 +26,7 @@ export function LandingPage() {
     {
       tag: 'SMART SPLITS',
       icon: Split,
-      headline: 'Splits bills faster than your friends reply.',
+      headline: 'Split bills faster than your friends reply.',
       body: 'Equal, exact amounts, percentages, or shares — divide any bill fairly down to ₹1 without opening a spreadsheet.',
       metricLabel: 'FLEXIBLE MODES',
       metricValue: '4 Split Ways',
@@ -285,7 +285,7 @@ export function LandingPage() {
                 const Icon = card.icon;
 
                 const positionClass = isCenter
-                  ? 'translate-x-0 scale-100 opacity-100 z-20 glass-card border-[#C8FF29]/35 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95),0_0_35px_rgba(200,255,41,0.12)]'
+                  ? 'translate-x-0 scale-100 opacity-100 z-20 bg-[#12161A] border-[#C8FF29]/35 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95),0_0_35px_rgba(200,255,41,0.12)]'
                   : isRight
                   ? 'translate-x-[38%] sm:translate-x-[52%] scale-90 opacity-30 z-10 bg-[#0E1114] border-white/[0.06] hover:opacity-55'
                   : '-translate-x-[38%] sm:-translate-x-[52%] scale-90 opacity-30 z-10 bg-[#0E1114] border-white/[0.06] hover:opacity-55';

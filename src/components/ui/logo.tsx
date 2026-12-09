@@ -1,6 +1,8 @@
+import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
 export function SettlrMark({ className }: { className?: string }) {
+  const gradId = useId();
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -11,7 +13,7 @@ export function SettlrMark({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient
-          id="settlrLime"
+          id={gradId}
           x1="0"
           y1="0"
           x2="128"
@@ -22,7 +24,7 @@ export function SettlrMark({ className }: { className?: string }) {
           <stop offset="100%" stopColor="#19E65C" />
         </linearGradient>
       </defs>
-      <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#settlrLime)" />
+      <rect x="4" y="4" width="120" height="120" rx="34" fill={`url(#${gradId})`} />
       <path
         d="M36 46C36 40.4772 40.4772 36 46 36H84C87.3137 36 90 38.6863 90 42V48H46C42.6863 48 40 45.3137 40 42"
         stroke="#0B0D0E"
@@ -60,6 +62,7 @@ export function SettlrLogo({
   size?: 'sm' | 'md';
   className?: string;
 }) {
+  const gradId = useId();
   const height = size === 'sm' ? 38 : 46;
   return (
     <svg
@@ -73,7 +76,7 @@ export function SettlrLogo({
     >
       <defs>
         <linearGradient
-          id="settlrLogoLime"
+          id={gradId}
           x1="4"
           y1="4"
           x2="88"
@@ -85,7 +88,7 @@ export function SettlrLogo({
         </linearGradient>
       </defs>
       {/* Squircle Mark */}
-      <rect x="4" y="6" width="84" height="84" rx="24" fill="url(#settlrLogoLime)" />
+      <rect x="4" y="6" width="84" height="84" rx="24" fill={`url(#${gradId})`} />
       <path
         d="M27 35C27 31.134 30.134 28 34 28H60C62.2091 28 64 29.7909 64 32V36H34C31.7909 36 30 34.2091 30 32"
         stroke="#0B0D0E"
