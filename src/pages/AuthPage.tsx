@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, MailCheck } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { SettlrLogo } from '@/components/ui/logo';
@@ -56,7 +56,7 @@ export function AuthPage() {
           navigate('/dashboard');
         } else {
           setMessage(
-            'Account created! Check your email to confirm your address, then log in.'
+            'We sent a verification link to your inbox. Confirm it, then sign in.'
           );
           setMode('login');
         }
@@ -157,8 +157,18 @@ export function AuthPage() {
           )}
 
           {message && (
-            <div className="mb-4 rounded-xl border border-[#34D399]/30 bg-[#34D399]/10 p-3 text-xs text-[#34D399]">
-              {message}
+            <div className="mb-5 rounded-2xl border border-[#34D399]/25 bg-[#34D399]/[0.07] p-3.5 flex items-start gap-3">
+              <div className="h-8 w-8 rounded-xl bg-[#34D399]/15 flex items-center justify-center text-[#34D399] shrink-0">
+                <MailCheck className="h-4 w-4" />
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-[#F5F7F8]">
+                  Check your inbox
+                </div>
+                <div className="text-[11px] text-[#8B949E] mt-0.5 leading-relaxed">
+                  {message}
+                </div>
+              </div>
             </div>
           )}
 
