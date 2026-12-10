@@ -103,10 +103,13 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Hey,{' '}
+          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8B949E] mb-1">
+            Overview · {activeGroups.length} Active{' '}
+            {activeGroups.length === 1 ? 'Group' : 'Groups'}
+          </div>
+          <h1 className="text-3xl font-extrabold tracking-tight">
             {
               getDisplayName(
                 profile ?? {
@@ -116,18 +119,18 @@ export function DashboardPage() {
                 }
               ).split(' ')[0]
             }
+            &apos;s Ledger
           </h1>
-          <p className="text-sm text-[#939CA6]">
-            Here is your group expense summary across {activeGroups.length} active{' '}
-            {activeGroups.length === 1 ? 'group' : 'groups'}.
-          </p>
         </div>
         <div className="flex items-center gap-2.5">
           <Button variant="secondary" onClick={() => navigate('/settle')}>
             <Scale className="h-4 w-4" />
             Settle Up
           </Button>
-          <Button onClick={() => navigate('/expenses/new')}>
+          <Button
+            className="shadow-[0_0_24px_rgba(200,255,41,0.2)]"
+            onClick={() => navigate('/expenses/new')}
+          >
             <Plus className="h-4 w-4" />
             Add Expense
           </Button>
@@ -146,53 +149,43 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="glass-card">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-[#8B949E]">
-              <span>Total You Owe</span>
-              <div className="h-7 w-7 rounded-lg bg-[#FF5C5C]/10 flex items-center justify-center">
-                <ArrowUpRight className="h-4 w-4 text-[#FF5C5C]" />
-              </div>
-            </div>
-            <div className="mt-3 text-2xl font-bold font-mono-num text-[#FF5C5C]">
-              {formatINR(totalYouOwe)}
-            </div>
-          </CardContent>
-        </Card>
+      {/* KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-white/[0.08] bg-[#111417] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
+        <div className="p-6">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#8B949E]">
+            <span>You Owe</span>
+            <ArrowUpRight className="h-4 w-4 text-[#FF5C5C]" />
+          </div>
+          <div className="mt-2.5 text-3xl font-extrabold font-mono-num text-[#FF5C5C]">
+            {formatINR(totalYouOwe)}
+          </div>
+        </div>
 
-        <Card className="glass-card">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-[#8B949E]">
-              <span>Total Owed to You</span>
-              <div className="h-7 w-7 rounded-lg bg-[#34D399]/10 flex items-center justify-center">
-                <ArrowDownLeft className="h-4 w-4 text-[#34D399]" />
-              </div>
-            </div>
-            <div className="mt-3 text-2xl font-bold font-mono-num text-[#34D399]">
-              {formatINR(totalOwedToYou)}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="p-6">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#8B949E]">
+            <span>Owed to You</span>
+            <ArrowDownLeft className="h-4 w-4 text-[#34D399]" />
+          </div>
+          <div className="mt-2.5 text-3xl font-extrabold font-mono-num text-[#34D399]">
+            {formatINR(totalOwedToYou)}
+          </div>
+        </div>
 
-        <Card className="glass-card">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between text-xs text-[#8B949E]">
-              <span>Your Net Balance</span>
-              <Badge variant={netBalance >= 0 ? 'lime' : 'danger'}>
-                {netBalance >= 0 ? 'In Credit' : 'In Debt'}
-              </Badge>
-            </div>
-            <div
-              className={`mt-3 text-2xl font-bold font-mono-num ${
-                netBalance >= 0 ? 'text-[#C8FF29]' : 'text-[#FF5C5C]'
-              }`}
-            >
-              {formatINR(netBalance, true)}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="p-6">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#8B949E]">
+            <span>Net Balance</span>
+            <Badge variant={netBalance >= 0 ? 'lime' : 'danger'}>
+              {netBalance >= 0 ? 'In Credit' : 'In Debt'}
+            </Badge>
+          </div>
+          <div
+            className={`mt-2.5 text-3xl font-extrabold font-mono-num ${
+              netBalance >= 0 ? 'text-[#C8FF29]' : 'text-[#FF5C5C]'
+            }`}
+          >
+            {formatINR(netBalance, true)}
+          </div>
+        </div>
       </div>
 
       {/* Active Groups & Recent Transactions */}
