@@ -146,10 +146,24 @@ export function BalancesPage() {
                                 {toName}
                               </span>
                             </div>
-                            <div className="flex items-center gap-3">
-                              <span className="text-sm font-bold text-[#F5F7F8]">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-bold font-mono-num text-[#F5F7F8] mr-1">
                                 {formatINR(debt.amountPaise)}
                               </span>
+                              {members[debt.toUserId]?.profile?.upi_id && (
+                                <a
+                                  href={`upi://pay?pa=${encodeURIComponent(
+                                    members[debt.toUserId].profile!.upi_id!
+                                  )}&pn=${encodeURIComponent(toName)}&am=${(
+                                    debt.amountPaise / 100
+                                  ).toFixed(2)}&cu=INR&tn=${encodeURIComponent(
+                                    `Settlr: ${group.name}`
+                                  )}`}
+                                  className="inline-flex items-center h-8 px-3 rounded-lg text-xs font-semibold bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 hover:bg-[#34D399]/25 transition-colors"
+                                >
+                                  Pay UPI
+                                </a>
+                              )}
                               <Button
                                 size="sm"
                                 onClick={() =>

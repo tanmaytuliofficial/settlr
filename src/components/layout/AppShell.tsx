@@ -38,6 +38,20 @@ export function AppShell() {
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const handleBeforeInstall = (e: Event) => {
@@ -259,6 +273,45 @@ export function AppShell() {
           Profile
         </NavLink>
       </nav>
+
+      {/* Command-K Quick Palette */}
+      {cmdOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center pt-24 px-4"
+          onClick={() => setCmdOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#12161A] p-3 shadow-2xl space-y-1.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8B949E] flex items-center justify-between">
+              <span>Quick Jump</span>
+              <span className="font-mono text-[10px] text-[#656E78]">ESC</span>
+            </div>
+            {[
+              { label: 'Add Expense', to: '/expenses/new' },
+              { label: 'Settle Up', to: '/settle' },
+              { label: 'Overview', to: '/dashboard' },
+              { label: 'My Groups', to: '/groups' },
+              { label: 'Balances', to: '/balances' },
+              { label: 'Activity', to: '/activity' },
+              { label: 'Profile & UPI ID', to: '/profile' },
+            ].map((item) => (
+              <button
+                key={item.to}
+                type="button"
+                onClick={() => {
+                  setCmdOpen(false);
+                  navigate(item.to);
+                }}
+                className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-[#F5F7F8] hover:bg-[#C8FF29]/15 hover:text-[#C8FF29] transition-colors cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

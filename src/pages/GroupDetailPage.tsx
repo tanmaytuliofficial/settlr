@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Check,
   Copy,
+  Download,
   Plus,
   Receipt,
   Scale,
@@ -87,6 +88,30 @@ export function GroupDetailPage() {
     setGroup({ ...group, is_archived: next });
   };
 
+  const handleExportCsv = () => {
+    if (!group || expenses.length === 0) return;
+    const header = 'Date,Title,Category,Paid By,Amount (INR),Split Method\n';
+    const rows = expenses
+      .map((e) =>
+        [
+          e.expense_date,
+          `"${e.title.replace(/"/g, '""')}"`,
+          e.category,
+          `"${getDisplayName(e.payer).replace(/"/g, '""')}"`,
+          (e.amount_paise / 100).toFixed(2),
+          e.split_method,
+        ].join(',')
+      )
+      .join('\n');
+    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${group.name.toLowerCase().replace(/\s+/g, '-')}-expenses.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (loading) {
     return <div className="h-40 rounded-2xl bg-[#14171A] animate-pulse" />;
   }
@@ -147,6 +172,12 @@ export function GroupDetailPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {expenses.length > 0 && (
+            <Button variant="secondary" size="sm" onClick={handleExportCsv}>
+              <Download className="h-4 w-4" />
+              Export CSV
+            </Button>
+          )}
           <Button variant="secondary" size="sm" onClick={handleGenerateInvite}>
             <Share2 className="h-4 w-4" />
             Invite
