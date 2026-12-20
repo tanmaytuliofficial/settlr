@@ -243,7 +243,7 @@ export function AuthPage() {
             onClick={() => {
               const authBase =
                 (import.meta.env.VITE_HACKLAB_AUTH_URL as string | undefined) ||
-                'https://hacklab-5tg.pages.dev';
+                'https://hacklab.scalyth.tech';
               const callback = `${window.location.origin}/auth/callback`;
               window.location.href = `${authBase.replace(/\/$/, '')}/sso?redirect=${encodeURIComponent(
                 callback

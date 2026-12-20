@@ -386,7 +386,7 @@ export function LandingPage() {
                   </svg>
                 </a>
                 <a
-                  href="https://hacklab-5tg.pages.dev"
+                  href="https://hacklab.scalyth.tech"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="X"
@@ -397,7 +397,7 @@ export function LandingPage() {
                   </svg>
                 </a>
                 <a
-                  href="https://hacklab-5tg.pages.dev"
+                  href="https://hacklab.scalyth.tech"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"
@@ -408,7 +408,7 @@ export function LandingPage() {
                   </svg>
                 </a>
                 <a
-                  href="https://hacklab-5tg.pages.dev"
+                  href="https://hacklab.scalyth.tech"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Community"
@@ -451,7 +451,7 @@ export function LandingPage() {
                 </li>
                 <li>
                   <a
-                    href="https://hacklab-5tg.pages.dev"
+                    href="https://hacklab.scalyth.tech"
                     target="_blank"
                     rel="noreferrer"
                     className="hover:text-[#C8FF29] transition-colors"
