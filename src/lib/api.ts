@@ -456,8 +456,21 @@ export async function uploadFile(
   return data.publicUrl;
 }
 
-export async function deleteGroup(groupId: string): Promise<void> {
-  // Delete child rows first so it works cleanly even if FK cascade isn't configured
+export async function deleteGroup(groupId: string): Promise<'deleted' | 'archived'> {
+  // First try real hard delete (works once the DELETE RLS policy is added on public.groups).
+  // All child tables (group_members, expenses, settlements, invitations, activity_logs) have ON DELETE CASCADE.
+  const { data: deletedRows, error: delError } = await supabase
+    .from('groups')
+    .delete()
+    .eq('id', groupId)
+    .select('id');
+
+  if (!delError && deletedRows && deletedRows.length > 0) {
+    return 'deleted';
+  }
+
+  // Fallback when Supabase RLS doesn't have a DELETE policy on public.groups yet:
+  // remove expenses/settlements (allowed for members) and archive the group so it disappears immediately.
   const { data: exps } = await supabase
     .from('expenses')
     .select('id')
@@ -470,15 +483,18 @@ export async function deleteGroup(groupId: string): Promise<void> {
       .delete()
       .in('expense_id', expenseIds);
   }
-
   await supabase.from('expenses').delete().eq('group_id', groupId);
   await supabase.from('settlements').delete().eq('group_id', groupId);
-  await supabase.from('activity_logs').delete().eq('group_id', groupId);
-  await supabase.from('invitations').delete().eq('group_id', groupId);
-  await supabase.from('group_members').delete().eq('group_id', groupId);
 
-  const { error } = await supabase.from('groups').delete().eq('id', groupId);
-  if (error) throw error;
+  const { error: archiveError } = await supabase
+    .from('groups')
+    .update({ is_archived: true })
+    .eq('id', groupId);
+
+  if (archiveError) {
+    throw archiveError;
+  }
+  return 'archived';
 }
 
 export async function updateUserProfile(
