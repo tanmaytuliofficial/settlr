@@ -38,7 +38,9 @@ import { Avatar } from '@/components/ui/avatar';
 export function AddExpensePage() {
   const { expenseId } = useParams<{ expenseId?: string }>();
   const [searchParams] = useSearchParams();
+  const duplicateId = searchParams.get('duplicate');
   const isEdit = Boolean(expenseId);
+  const sourceExpenseId = expenseId || duplicateId;
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -82,24 +84,28 @@ export function AddExpensePage() {
       const activeList = userGroups.filter((g) => !g.is_archived);
       setGroups(activeList);
 
-      if (isEdit && expenseId) {
+      if (sourceExpenseId) {
         const { data: exp } = await supabase
           .from('expenses')
           .select('*, participants:expense_participants(*)')
-          .eq('id', expenseId)
+          .eq('id', sourceExpenseId)
           .single();
         if (exp && active) {
           setGroupId(exp.group_id);
           setTitle(exp.title);
           setAmountStr(paiseToRupeesInput(exp.amount_paise));
           setPaidBy(exp.paid_by);
-          setExpenseDate(exp.expense_date);
+          if (isEdit) {
+            setExpenseDate(exp.expense_date);
+          }
           setCategory(exp.category as ExpenseCategory);
           setSplitMethod(exp.split_method as SplitMethod);
           setNotes(exp.notes || '');
-          setExistingReceiptUrl(exp.receipt_url);
+          if (isEdit) {
+            setExistingReceiptUrl(exp.receipt_url);
+          }
           if (exp.split_method !== 'equal') setShowSplitPanel(true);
-          if (exp.notes || exp.receipt_url) setShowMoreDetails(true);
+          if (exp.notes || (isEdit && exp.receipt_url)) setShowMoreDetails(true);
 
           const parts = (exp.participants ?? []) as {
             user_id: string;
@@ -135,7 +141,7 @@ export function AddExpensePage() {
     fetchGroupMembers(groupId).then((mList) => {
       if (!active) return;
       setMembers(mList);
-      if (!isEdit) {
+      if (!sourceExpenseId) {
         setPaidBy((prev) =>
           prev && mList.some((m) => m.user_id === prev)
             ? prev
@@ -147,7 +153,7 @@ export function AddExpensePage() {
     return () => {
       active = false;
     };
-  }, [groupId, isEdit, user]);
+  }, [groupId, sourceExpenseId, user]);
 
   const totalPaise = rupeesToPaise(amountStr);
 
@@ -471,6 +477,52 @@ export function AddExpensePage() {
               </span>
             )}
           </div>
+
+          {/* 2-Person Splitwise Quick Presets */}
+          {members.length === 2 && user && (
+            (() => {
+              const other = members.find((m) => m.user_id !== user.id);
+              if (!other) return null;
+              const otherName = getDisplayName(other.profile).split(' ')[0];
+              return (
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaidBy(user.id);
+                      setSplitMethod('equal');
+                      setSelectedIds(members.map((m) => m.user_id));
+                    }}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-white/[0.08] bg-[#0B0D0E] text-[#D1D5DB] hover:border-[#C8FF29]/50 cursor-pointer"
+                  >
+                    You paid · split equal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaidBy(user.id);
+                      setSplitMethod('equal');
+                      setSelectedIds([other.user_id]);
+                    }}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-white/[0.08] bg-[#0B0D0E] text-[#34D399] hover:border-[#34D399]/50 cursor-pointer"
+                  >
+                    {otherName} owes full ₹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaidBy(other.user_id);
+                      setSplitMethod('equal');
+                      setSelectedIds([user.id]);
+                    }}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-white/[0.08] bg-[#0B0D0E] text-[#FF5C5C] hover:border-[#FF5C5C]/50 cursor-pointer"
+                  >
+                    You owe full ₹
+                  </button>
+                </div>
+              );
+            })()
+          )}
 
           {/* Quick Category Chips */}
           <div className="flex flex-wrap gap-1.5">

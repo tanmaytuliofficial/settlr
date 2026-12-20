@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Edit2, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Edit2, MessageSquare, Trash2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { deleteExpense } from '@/lib/api';
-import { formatINR } from '@/lib/utils';
+import { formatINR, getDisplayName } from '@/lib/utils';
 import type { Expense } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +18,7 @@ export function ExpenseDetailPage() {
   const [expense, setExpense] = useState<Expense | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   useEffect(() => {
     if (!expenseId) return;
@@ -96,12 +97,49 @@ export function ExpenseDetailPage() {
           <p className="text-sm text-[#939CA6] mt-1">
             {expense.expense_date} · Paid by{' '}
             <span className="text-[#F5F7F8] font-medium">
-              {expense.payer?.name || 'Member'}
+              {getDisplayName(expense.payer)}
             </span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={async () => {
+              const lines = [
+                `*${expense.title}* — ${formatINR(expense.amount_paise)}`,
+                `Paid by: ${getDisplayName(expense.payer)} (${expense.expense_date})`,
+                '',
+                ...(expense.participants ?? []).map(
+                  (p) => `• ${getDisplayName(p.profile)}: ${formatINR(p.share_paise)}`
+                ),
+              ];
+              await navigator.clipboard.writeText(lines.join('\n'));
+              setCopiedShare(true);
+              setTimeout(() => setCopiedShare(false), 2000);
+            }}
+          >
+            {copiedShare ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-[#34D399]" />
+                Copied
+              </>
+            ) : (
+              <>
+                <MessageSquare className="h-3.5 w-3.5" />
+                Share
+              </>
+            )}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => navigate(`/expenses/new?duplicate=${expense.id}`)}
+          >
+            <Copy className="h-3.5 w-3.5" />
+            Duplicate
+          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -146,12 +184,12 @@ export function ExpenseDetailPage() {
             >
               <div className="flex items-center gap-2.5">
                 <Avatar
-                  name={p.profile?.name || 'Member'}
+                  name={getDisplayName(p.profile)}
                   src={p.profile?.avatar_url}
                   size="sm"
                 />
                 <span className="text-sm font-medium">
-                  {p.profile?.name || 'Member'}
+                  {getDisplayName(p.profile)}
                 </span>
               </div>
               <span className="text-sm font-semibold">
