@@ -1,6 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  Plus,
+} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import {
@@ -11,7 +18,12 @@ import {
   uploadFile,
 } from '@/lib/api';
 import { computeSplit } from '@/lib/finance';
-import { formatINR, getDisplayName, paiseToRupeesInput, rupeesToPaise } from '@/lib/utils';
+import {
+  formatINR,
+  getDisplayName,
+  paiseToRupeesInput,
+  rupeesToPaise,
+} from '@/lib/utils';
 import {
   EXPENSE_CATEGORIES,
   type ExpenseCategory,
@@ -21,7 +33,7 @@ import {
 } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar } from '@/components/ui/avatar';
 
 export function AddExpensePage() {
   const { expenseId } = useParams<{ expenseId?: string }>();
@@ -51,10 +63,13 @@ export function AddExpensePage() {
   // Selected participants & their split inputs
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [splitValues, setSplitValues] = useState<Record<string, string>>({});
+  const [showSplitPanel, setShowSplitPanel] = useState(false);
+  const [showMoreDetails, setShowMoreDetails] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedToast, setSavedToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -83,6 +98,8 @@ export function AddExpensePage() {
           setSplitMethod(exp.split_method as SplitMethod);
           setNotes(exp.notes || '');
           setExistingReceiptUrl(exp.receipt_url);
+          if (exp.split_method !== 'equal') setShowSplitPanel(true);
+          if (exp.notes || exp.receipt_url) setShowMoreDetails(true);
 
           const parts = (exp.participants ?? []) as {
             user_id: string;
@@ -119,7 +136,11 @@ export function AddExpensePage() {
       if (!active) return;
       setMembers(mList);
       if (!isEdit) {
-        if (!paidBy && user) setPaidBy(user.id);
+        setPaidBy((prev) =>
+          prev && mList.some((m) => m.user_id === prev)
+            ? prev
+            : user?.id || mList[0]?.user_id || ''
+        );
         setSelectedIds(mList.map((m) => m.user_id));
       }
     });
@@ -159,17 +180,98 @@ export function AddExpensePage() {
     }
   }, [totalPaise, selectedIds, splitMethod, splitValues]);
 
+  // Remaining calculator for custom / percentage splits
+  const splitBalanceInfo = useMemo(() => {
+    if (splitMethod === 'custom') {
+      const allocated = selectedIds.reduce(
+        (sum, uid) => sum + rupeesToPaise(splitValues[uid] || '0'),
+        0
+      );
+      const diff = totalPaise - allocated;
+      return { unit: '₹' as const, diff, isBalanced: diff === 0 && totalPaise > 0 };
+    }
+    if (splitMethod === 'percentage') {
+      const allocated = selectedIds.reduce((sum, uid) => {
+        const n = parseFloat(splitValues[uid] || '0');
+        return sum + (Number.isFinite(n) ? n : 0);
+      }, 0);
+      const diff = Math.round((100 - allocated) * 100) / 100;
+      return { unit: '%' as const, diff, isBalanced: Math.abs(diff) <= 0.01 };
+    }
+    return null;
+  }, [splitMethod, selectedIds, splitValues, totalPaise]);
+
   const toggleMember = (uid: string) => {
     setSelectedIds((prev) =>
       prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid]
     );
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAutoFillRemaining = () => {
+    if (selectedIds.length === 0 || !splitBalanceInfo) return;
+    if (splitMethod === 'custom' && totalPaise > 0) {
+      const empty = selectedIds.filter(
+        (uid) => !splitValues[uid] || rupeesToPaise(splitValues[uid]) === 0
+      );
+      const targets = empty.length > 0 ? empty : [selectedIds[selectedIds.length - 1]];
+      const existing = selectedIds
+        .filter((uid) => !targets.includes(uid))
+        .reduce((sum, uid) => sum + rupeesToPaise(splitValues[uid] || '0'), 0);
+      const rem = totalPaise - existing;
+      if (rem < 0) return;
+      const base = Math.floor(rem / targets.length);
+      const mod = rem % targets.length;
+      setSplitValues((prev) => {
+        const next = { ...prev };
+        targets.forEach((uid, i) => {
+          next[uid] = paiseToRupeesInput(base + (i < mod ? 1 : 0));
+        });
+        return next;
+      });
+    } else if (splitMethod === 'percentage') {
+      const empty = selectedIds.filter(
+        (uid) => !splitValues[uid] || parseFloat(splitValues[uid]) === 0
+      );
+      const targets = empty.length > 0 ? empty : [selectedIds[selectedIds.length - 1]];
+      const existing = selectedIds
+        .filter((uid) => !targets.includes(uid))
+        .reduce((sum, uid) => sum + (parseFloat(splitValues[uid] || '0') || 0), 0);
+      const rem = Math.max(0, 100 - existing);
+      const each = Math.round((rem / targets.length) * 100) / 100;
+      setSplitValues((prev) => {
+        const next = { ...prev };
+        targets.forEach((uid, i) => {
+          const val =
+            i === targets.length - 1
+              ? Math.round((rem - each * (targets.length - 1)) * 100) / 100
+              : each;
+          next[uid] = String(val);
+        });
+        return next;
+      });
+    }
+  };
+
+  const payerMember = members.find((m) => m.user_id === paidBy);
+  const payerShortName =
+    paidBy === user?.id
+      ? 'you'
+      : getDisplayName(payerMember?.profile).split(' ')[0] || 'member';
+
+  const perPersonEqualPaise =
+    splitMethod === 'equal' && totalPaise > 0 && selectedIds.length > 0
+      ? Math.round(totalPaise / selectedIds.length)
+      : 0;
+
+  const saveExpense = async (addAnother: boolean) => {
     if (!user || !groupId) return;
     setError(null);
+    setSavedToast(null);
 
+    if (!title.trim()) {
+      setError('Enter a short description.');
+      return;
+    }
     if (totalPaise <= 0) {
       setError('Enter a valid amount greater than ₹0.');
       return;
@@ -195,7 +297,7 @@ export function AddExpensePage() {
         await updateExpense({
           expenseId,
           groupId,
-          title,
+          title: title.trim(),
           amountPaise: totalPaise,
           paidBy,
           expenseDate,
@@ -208,9 +310,9 @@ export function AddExpensePage() {
         });
         navigate(`/expenses/${expenseId}`);
       } else {
-        const created = await createExpense({
+        await createExpense({
           groupId,
-          title,
+          title: title.trim(),
           amountPaise: totalPaise,
           paidBy,
           expenseDate,
@@ -221,7 +323,19 @@ export function AddExpensePage() {
           createdBy: user.id,
           allocations: splitPreview.allocations,
         });
-        navigate(`/expenses/${created.id}`);
+
+        if (addAnother) {
+          setSavedToast(`Saved "${title.trim()}" (${formatINR(totalPaise)})`);
+          setTitle('');
+          setAmountStr('');
+          setNotes('');
+          setReceiptFile(null);
+          setSplitValues({});
+          setSplitMethod('equal');
+          window.setTimeout(() => setSavedToast(null), 2800);
+        } else {
+          navigate(`/groups/${groupId}`);
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save expense.');
@@ -230,28 +344,52 @@ export function AddExpensePage() {
     }
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void saveExpense(false);
+  };
+
   if (loading) {
     return <div className="h-64 rounded-2xl bg-[#14171A] animate-pulse" />;
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <button
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1.5 text-xs text-[#939CA6] hover:text-[#F5F7F8] cursor-pointer"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back
-      </button>
+    <div className="max-w-xl mx-auto space-y-5">
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 text-xs text-[#939CA6] hover:text-[#F5F7F8] cursor-pointer"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back
+        </button>
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          {isEdit ? 'Edit Expense' : 'Add Expense'}
-        </h1>
-        <p className="text-sm text-[#939CA6]">
-          Record a shared expense in INR with exact paise-level splitting.
-        </p>
+        {/* Group Selector Pill */}
+        <select
+          value={groupId}
+          onChange={(e) => setGroupId(e.target.value)}
+          disabled={isEdit}
+          aria-label="Group"
+          className="h-8 rounded-full border border-white/[0.12] bg-[#14171A] px-3 text-xs font-medium text-[#F5F7F8] focus:outline-none focus:ring-2 focus:ring-[#C8FF29]/50 cursor-pointer"
+          required
+        >
+          <option value="" disabled>
+            Select group
+          </option>
+          {groups.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
       </div>
+
+      {savedToast && (
+        <div className="rounded-xl border border-[#C8FF29]/30 bg-[#C8FF29]/10 px-3.5 py-2.5 text-xs font-medium text-[#C8FF29] flex items-center gap-2">
+          <Check className="h-4 w-4 shrink-0" />
+          <span>{savedToast} — ready for the next one!</span>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-xl border border-[#FF5C5C]/30 bg-[#FF5C5C]/10 p-3 text-xs text-[#FF5C5C]">
@@ -259,233 +397,339 @@ export function AddExpensePage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <Card>
-          <CardHeader>
-            <CardTitle>Expense Details</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[#939CA6] mb-1.5">
-                  Group
-                </label>
-                <select
-                  value={groupId}
-                  onChange={(e) => setGroupId(e.target.value)}
-                  disabled={isEdit}
-                  className="flex h-10 w-full rounded-xl border border-[#262B31] bg-[#0B0D0E] px-3 text-sm text-[#F5F7F8] focus:outline-none focus:ring-2 focus:ring-[#C8FF29]/50"
-                  required
-                >
-                  <option value="" disabled>
-                    Select group
-                  </option>
-                  {groups.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Main Fast-Entry Card */}
+        <div className="rounded-2xl border border-white/[0.08] bg-[#111417] p-5 sm:p-6 space-y-5">
+          <div className="space-y-3">
+            <h1 className="text-lg font-bold tracking-tight text-[#F5F7F8]">
+              {isEdit ? 'Edit expense' : 'Add an expense'}
+            </h1>
 
-              <div>
-                <label className="block text-xs font-medium text-[#939CA6] mb-1.5">
-                  Category
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-                  className="flex h-10 w-full rounded-xl border border-[#262B31] bg-[#0B0D0E] px-3 text-sm text-[#F5F7F8] focus:outline-none focus:ring-2 focus:ring-[#C8FF29]/50"
-                >
-                  {EXPENSE_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            {/* Description */}
+            <Input
+              placeholder="What was it for? (e.g., Chai & Samosa, Uber)"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              autoFocus={!isEdit}
+              className="h-11 text-sm bg-[#0B0D0E] border-white/[0.1]"
+              required
+            />
 
-            <div>
-              <label className="block text-xs font-medium text-[#939CA6] mb-1.5">
-                Title
-              </label>
-              <Input
-                placeholder="e.g., Team Dinner at Pizza Hut"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
+            {/* Hero Amount Input */}
+            <div className="relative flex items-center rounded-2xl border border-white/[0.12] bg-[#0B0D0E] px-4 focus-within:border-[#C8FF29]/60 focus-within:ring-2 focus-within:ring-[#C8FF29]/20 transition-all">
+              <span className="text-2xl font-bold text-[#939CA6] mr-2">₹</span>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                value={amountStr}
+                onChange={(e) => setAmountStr(e.target.value)}
+                className="w-full h-16 bg-transparent text-3xl sm:text-4xl font-extrabold font-mono-num text-[#F5F7F8] placeholder:text-[#3A414A] focus:outline-none"
                 required
               />
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[#939CA6] mb-1.5">
-                  Amount (INR ₹)
-                </label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="1500.00"
-                  value={amountStr}
-                  onChange={(e) => setAmountStr(e.target.value)}
-                  required
-                />
-              </div>
+          {/* Iconic Splitwise One-Line Summary */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm text-[#939CA6] bg-[#0B0D0E] border border-white/[0.06] rounded-xl px-3 py-2.5">
+            <span>Paid by</span>
+            <select
+              value={paidBy}
+              onChange={(e) => setPaidBy(e.target.value)}
+              className="px-2 py-0.5 rounded-lg bg-[#1B1F24] border border-white/[0.1] text-[#F5F7F8] font-semibold text-xs focus:outline-none focus:ring-1 focus:ring-[#C8FF29] cursor-pointer"
+            >
+              {members.map((m) => (
+                <option key={m.user_id} value={m.user_id}>
+                  {m.user_id === user?.id ? 'you' : getDisplayName(m.profile)}
+                </option>
+              ))}
+            </select>
+            <span>and split</span>
+            <button
+              type="button"
+              onClick={() => setShowSplitPanel((v) => !v)}
+              className="px-2.5 py-0.5 rounded-lg bg-[#C8FF29]/15 border border-[#C8FF29]/35 text-[#C8FF29] font-semibold text-xs hover:bg-[#C8FF29]/25 transition-colors cursor-pointer"
+            >
+              {splitMethod === 'equal'
+                ? selectedIds.length === members.length
+                  ? 'equally'
+                  : `among ${selectedIds.length}`
+                : splitMethod === 'custom'
+                ? 'by exact ₹'
+                : splitMethod === 'percentage'
+                ? 'by %'
+                : 'by shares'}
+            </button>
+            {perPersonEqualPaise > 0 && (
+              <span className="text-[11px] font-mono-num text-[#656E78] w-full text-center mt-0.5">
+                {payerShortName} paid {formatINR(totalPaise)} ·{' '}
+                <strong className="text-[#C8FF29]">
+                  {formatINR(perPersonEqualPaise)}
+                </strong>{' '}
+                / person
+              </span>
+            )}
+          </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#939CA6] mb-1.5">
-                  Paid By
-                </label>
-                <select
-                  value={paidBy}
-                  onChange={(e) => setPaidBy(e.target.value)}
-                  className="flex h-10 w-full rounded-xl border border-[#262B31] bg-[#0B0D0E] px-3 text-sm text-[#F5F7F8] focus:outline-none focus:ring-2 focus:ring-[#C8FF29]/50"
-                  required
-                >
-                  {members.map((m) => (
-                    <option key={m.user_id} value={m.user_id}>
-                      {getDisplayName(m.profile)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#939CA6] mb-1.5">
-                  Date
-                </label>
-                <Input
-                  type="date"
-                  value={expenseDate}
-                  onChange={(e) => setExpenseDate(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[#939CA6] mb-1.5">
-                  Notes (optional)
-                </label>
-                <Input
-                  placeholder="Any context or bill number"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#939CA6] mb-1.5">
-                  Receipt Image (optional)
-                </label>
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Smart Splitting */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Split Method</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {(
-                [
-                  { id: 'equal', label: 'Equal' },
-                  { id: 'custom', label: 'Custom (₹)' },
-                  { id: 'percentage', label: 'Percentage (%)' },
-                  { id: 'shares', label: 'Shares' },
-                ] as const
-              ).map((m) => (
+          {/* Quick Category Chips */}
+          <div className="flex flex-wrap gap-1.5">
+            {EXPENSE_CATEGORIES.map((c) => {
+              const active = category === c;
+              return (
                 <button
-                  key={m.id}
+                  key={c}
                   type="button"
-                  onClick={() => setSplitMethod(m.id)}
-                  className={`h-9 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
-                    splitMethod === m.id
-                      ? 'bg-[#C8FF29] text-[#0B0D0E] border-[#C8FF29] font-semibold'
-                      : 'bg-[#0B0D0E] text-[#939CA6] border-[#262B31] hover:text-[#F5F7F8]'
+                  onClick={() => setCategory(c)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#F5F7F8] text-[#0B0D0E] border-[#F5F7F8] font-semibold'
+                      : 'bg-[#0B0D0E] text-[#939CA6] border-white/[0.08] hover:text-[#F5F7F8] hover:border-white/20'
                   }`}
                 >
-                  {m.label}
+                  {c}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
 
-            <div className="space-y-2">
-              {members.map((m) => {
-                const checked = selectedIds.includes(m.user_id);
-                const alloc = splitPreview.allocations?.find(
-                  (a) => a.userId === m.user_id
-                );
+          {/* Expandable Split Editor */}
+          <div className="border-t border-white/[0.06] pt-3">
+            <button
+              type="button"
+              onClick={() => setShowSplitPanel((v) => !v)}
+              className="w-full flex items-center justify-between text-xs font-semibold text-[#939CA6] hover:text-[#F5F7F8] cursor-pointer py-1"
+            >
+              <span>
+                Split details ({selectedIds.length}/{members.length} people)
+              </span>
+              {showSplitPanel ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
 
-                return (
-                  <div
-                    key={m.user_id}
-                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-[#262B31] bg-[#0B0D0E]"
-                  >
-                    <label className="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleMember(m.user_id)}
-                        className="accent-[#C8FF29] h-4 w-4 rounded"
-                      />
-                      <span className="text-sm truncate">
-                        {getDisplayName(m.profile)}
-                      </span>
-                    </label>
+            {showSplitPanel && (
+              <div className="mt-3 space-y-3">
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(
+                    [
+                      { id: 'equal', label: 'Equal' },
+                      { id: 'custom', label: 'Exact ₹' },
+                      { id: 'percentage', label: '%' },
+                      { id: 'shares', label: 'Shares' },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setSplitMethod(m.id)}
+                      className={`h-8 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                        splitMethod === m.id
+                          ? 'bg-[#C8FF29] text-[#0B0D0E] border-[#C8FF29] font-semibold'
+                          : 'bg-[#0B0D0E] text-[#939CA6] border-white/[0.08] hover:text-[#F5F7F8]'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
 
-                    {checked && splitMethod !== 'equal' && (
-                      <Input
-                        type="number"
-                        step={splitMethod === 'shares' ? '1' : '0.01'}
-                        min="0"
-                        placeholder={
-                          splitMethod === 'custom'
-                            ? '₹0'
-                            : splitMethod === 'percentage'
-                            ? '%'
-                            : '1'
-                        }
-                        value={splitValues[m.user_id] ?? ''}
-                        onChange={(e) =>
-                          setSplitValues((prev) => ({
-                            ...prev,
-                            [m.user_id]: e.target.value,
-                          }))
-                        }
-                        className="w-28 h-8 text-right text-xs"
-                      />
-                    )}
-
-                    <div className="w-24 text-right text-xs font-semibold text-[#C8FF29] shrink-0">
-                      {checked && alloc ? formatINR(alloc.sharePaise) : '—'}
-                    </div>
+                {/* All / None + Remaining bar */}
+                <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIds(members.map((m) => m.user_id))}
+                      className="text-[#C8FF29] hover:underline cursor-pointer"
+                    >
+                      All
+                    </button>
+                    <span className="text-white/20">·</span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIds([])}
+                      className="text-[#939CA6] hover:text-white hover:underline cursor-pointer"
+                    >
+                      None
+                    </button>
                   </div>
-                );
-              })}
-            </div>
 
-            {splitPreview.error && (
-              <p className="text-xs text-[#FF5C5C]">{splitPreview.error}</p>
+                  {splitBalanceInfo && (
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`font-mono-num font-semibold ${
+                          splitBalanceInfo.isBalanced
+                            ? 'text-[#34D399]'
+                            : 'text-[#FBBF24]'
+                        }`}
+                      >
+                        {splitBalanceInfo.isBalanced
+                          ? '✓ Balanced'
+                          : splitBalanceInfo.unit === '₹'
+                          ? `${formatINR(Math.abs(splitBalanceInfo.diff))} ${
+                              splitBalanceInfo.diff > 0 ? 'left' : 'over'
+                            }`
+                          : `${Math.abs(splitBalanceInfo.diff).toFixed(1)}% ${
+                              splitBalanceInfo.diff > 0 ? 'left' : 'over'
+                            }`}
+                      </span>
+                      {!splitBalanceInfo.isBalanced && splitBalanceInfo.diff > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleAutoFillRemaining}
+                          className="px-2 py-0.5 rounded bg-[#C8FF29]/15 text-[#C8FF29] font-semibold hover:bg-[#C8FF29]/25 cursor-pointer"
+                        >
+                          Auto-fill
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  {members.map((m) => {
+                    const checked = selectedIds.includes(m.user_id);
+                    const alloc = splitPreview.allocations?.find(
+                      (a) => a.userId === m.user_id
+                    );
+                    const name = getDisplayName(m.profile);
+
+                    return (
+                      <div
+                        key={m.user_id}
+                        className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-colors ${
+                          checked
+                            ? 'border-white/[0.12] bg-[#0B0D0E]'
+                            : 'border-white/[0.04] bg-[#0B0D0E]/40 opacity-60'
+                        }`}
+                      >
+                        <label className="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleMember(m.user_id)}
+                            className="accent-[#C8FF29] h-4 w-4 rounded"
+                          />
+                          <Avatar name={name} src={m.profile?.avatar_url} size="sm" />
+                          <span className="text-xs font-medium truncate">
+                            {m.user_id === user?.id ? `${name} (you)` : name}
+                          </span>
+                        </label>
+
+                        {checked && splitMethod !== 'equal' && (
+                          <Input
+                            type="number"
+                            step={splitMethod === 'shares' ? '1' : '0.01'}
+                            min="0"
+                            placeholder={
+                              splitMethod === 'custom'
+                                ? '₹0'
+                                : splitMethod === 'percentage'
+                                ? '%'
+                                : '1'
+                            }
+                            value={splitValues[m.user_id] ?? ''}
+                            onChange={(e) =>
+                              setSplitValues((prev) => ({
+                                ...prev,
+                                [m.user_id]: e.target.value,
+                              }))
+                            }
+                            className="w-24 h-8 text-right text-xs"
+                          />
+                        )}
+
+                        <div className="w-20 text-right text-xs font-mono-num font-semibold text-[#C8FF29] shrink-0">
+                          {checked && alloc ? formatINR(alloc.sharePaise) : '—'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {splitPreview.error && (
+                  <p className="text-[11px] text-[#FF5C5C]">{splitPreview.error}</p>
+                )}
+              </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={submitting || !splitPreview.allocations}>
+          {/* Expandable Optional Details */}
+          <div className="border-t border-white/[0.06] pt-3">
+            <button
+              type="button"
+              onClick={() => setShowMoreDetails((v) => !v)}
+              className="w-full flex items-center justify-between text-xs font-semibold text-[#939CA6] hover:text-[#F5F7F8] cursor-pointer py-1"
+            >
+              <span>Date, notes &amp; receipt ({expenseDate})</span>
+              {showMoreDetails ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
+
+            {showMoreDetails && (
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] text-[#939CA6] mb-1">
+                    Date
+                  </label>
+                  <Input
+                    type="date"
+                    value={expenseDate}
+                    onChange={(e) => setExpenseDate(e.target.value)}
+                    className="h-9 text-xs"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#939CA6] mb-1">
+                    Receipt (optional)
+                  </label>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
+                    className="h-9 text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] text-[#939CA6] mb-1">
+                    Notes (optional)
+                  </label>
+                  <Input
+                    placeholder="Bill number, context, or reminder"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="h-9 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Sticky-friendly Action Row */}
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+          {!isEdit && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={submitting || !splitPreview.allocations}
+              onClick={() => void saveExpense(true)}
+            >
+              <Plus className="h-4 w-4" />
+              Save &amp; Add Another
+            </Button>
+          )}
+          <Button
+            type="submit"
+            disabled={submitting || !splitPreview.allocations}
+            className="sm:min-w-[140px] shadow-[0_0_24px_rgba(200,255,41,0.2)]"
+          >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {isEdit ? 'Save Changes' : 'Save Expense'}
           </Button>

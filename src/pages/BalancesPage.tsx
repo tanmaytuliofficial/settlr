@@ -39,25 +39,25 @@ export function BalancesPage() {
     async function load() {
       setLoading(true);
       const groups = await fetchUserGroups(user!.id);
-      const results: GroupBalanceSummary[] = [];
+      const results: GroupBalanceSummary[] = await Promise.all(
+        groups.map(async (group) => {
+          const [members, expenses, settlements] = await Promise.all([
+            fetchGroupMembers(group.id),
+            fetchGroupExpenses(group.id),
+            fetchGroupSettlements(group.id),
+          ]);
+          const memberMap: Record<string, GroupMember> = {};
+          for (const m of members) memberMap[m.user_id] = m;
 
-      for (const group of groups) {
-        const [members, expenses, settlements] = await Promise.all([
-          fetchGroupMembers(group.id),
-          fetchGroupExpenses(group.id),
-          fetchGroupSettlements(group.id),
-        ]);
-        const memberMap: Record<string, GroupMember> = {};
-        for (const m of members) memberMap[m.user_id] = m;
-
-        const balances = calculateMemberBalances(
-          expenses,
-          settlements,
-          members.map((m) => m.user_id)
-        );
-        const simplified = simplifyDebts(balances);
-        results.push({ group, members: memberMap, balances, simplified });
-      }
+          const balances = calculateMemberBalances(
+            expenses,
+            settlements,
+            members.map((m) => m.user_id)
+          );
+          const simplified = simplifyDebts(balances);
+          return { group, members: memberMap, balances, simplified };
+        })
+      );
 
       if (active) {
         setSummaries(results);
