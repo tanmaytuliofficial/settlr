@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowDownLeft,
   ArrowRight,
-  ArrowUpRight,
   CheckCircle2,
   Plus,
   Receipt,
-  Scale,
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -21,31 +18,31 @@ import { calculateMemberBalances, simplifyDebts } from '@/lib/finance';
 import { formatINR, getDisplayName } from '@/lib/utils';
 import type { Expense, Group, GroupMember, Settlement } from '@/types/database';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Avatar } from '@/components/ui/avatar';
 
-interface PendingAction {
-  groupId: string;
-  groupName: string;
+interface GroupCardDebt {
   fromUserId: string;
   toUserId: string;
   amountPaise: number;
   otherName: string;
-  otherAvatar?: string | null;
   otherUpiId?: string | null;
   direction: 'owe' | 'owed';
+}
+
+interface GroupCardData {
+  group: Group;
+  members: GroupMember[];
+  myNet: number;
+  myDebts: GroupCardDebt[];
+  expenseCount: number;
 }
 
 export function DashboardPage() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [settlements, setSettlements] = useState<Settlement[]>([]);
-  const [membersByGroup, setMembersByGroup] = useState<
-    Record<string, Record<string, GroupMember>>
-  >({});
+  const [groupCards, setGroupCards] = useState<GroupCardData[]>([]);
+  const [recentExpenses, setRecentExpenses] = useState<Expense[]>([]);
+  const [groupNameMap, setGroupNameMap] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,35 +54,78 @@ export function DashboardPage() {
       try {
         setLoading(true);
         const userGroups = await fetchUserGroups(user!.id);
-        const groupIds = userGroups.map((g) => g.id);
+        const activeGroups = userGroups.filter((g) => !g.is_archived);
+        const groupIds = activeGroups.map((g) => g.id);
 
         const [allExpenses, allSettlements, ...memberLists] = await Promise.all([
           fetchAllUserExpenses(groupIds),
           fetchAllUserSettlements(groupIds),
-          ...userGroups.map((g) => fetchGroupMembers(g.id)),
+          ...activeGroups.map((g) => fetchGroupMembers(g.id)),
         ]);
 
         if (!active) return;
 
-        const mMap: Record<string, Record<string, GroupMember>> = {};
-        userGroups.forEach((g, idx) => {
-          const inner: Record<string, GroupMember> = {};
-          for (const m of memberLists[idx] || []) {
-            inner[m.user_id] = m;
+        const nameMap: Record<string, string> = {};
+        const cards: GroupCardData[] = activeGroups.map((group, idx) => {
+          nameMap[group.id] = group.name;
+          const members = memberLists[idx] || [];
+          const memberMap: Record<string, GroupMember> = {};
+          for (const m of members) memberMap[m.user_id] = m;
+
+          const gExpenses = allExpenses.filter((e) => e.group_id === group.id);
+          const gSettlements = allSettlements.filter(
+            (s) => s.group_id === group.id
+          );
+          const balances = calculateMemberBalances(
+            gExpenses,
+            gSettlements,
+            members.map((m) => m.user_id)
+          );
+          const simplified = simplifyDebts(balances);
+
+          const myDebts: GroupCardDebt[] = [];
+          for (const debt of simplified) {
+            if (debt.fromUserId === user!.id) {
+              const other = memberMap[debt.toUserId]?.profile;
+              myDebts.push({
+                fromUserId: debt.fromUserId,
+                toUserId: debt.toUserId,
+                amountPaise: debt.amountPaise,
+                otherName: getDisplayName(other),
+                otherUpiId: other?.upi_id,
+                direction: 'owe',
+              });
+            } else if (debt.toUserId === user!.id) {
+              const other = memberMap[debt.fromUserId]?.profile;
+              myDebts.push({
+                fromUserId: debt.fromUserId,
+                toUserId: debt.toUserId,
+                amountPaise: debt.amountPaise,
+                otherName: getDisplayName(other),
+                otherUpiId: other?.upi_id,
+                direction: 'owed',
+              });
+            }
           }
-          mMap[g.id] = inner;
+
+          return {
+            group,
+            members,
+            myNet: balances[user!.id] || 0,
+            myDebts,
+            expenseCount: gExpenses.length,
+          };
         });
 
-        setGroups(userGroups);
-        setExpenses(allExpenses);
-        setSettlements(allSettlements);
-        setMembersByGroup(mMap);
+        setGroupNameMap(nameMap);
+        setGroupCards(cards);
+        setRecentExpenses(allExpenses.slice(0, 6));
       } catch (err: unknown) {
         if (!active) return;
         const msg =
           err && typeof err === 'object' && 'message' in err
             ? String((err as { message: string }).message)
-            : 'Failed to load dashboard.';
+            : 'Failed to load groups.';
         setError(msg);
       } finally {
         if (active) setLoading(false);
@@ -98,62 +138,13 @@ export function DashboardPage() {
     };
   }, [user]);
 
-  // Compute exact balances per group + actionable "who owes whom" rows for the current user
-  let totalOwedToYou = 0;
-  let totalYouOwe = 0;
-  const groupNetMap: Record<string, number> = {};
-  const pendingActions: PendingAction[] = [];
-
-  if (user) {
-    for (const group of groups) {
-      const gExpenses = expenses.filter((e) => e.group_id === group.id);
-      const gSettlements = settlements.filter((s) => s.group_id === group.id);
-      const balances = calculateMemberBalances(gExpenses, gSettlements, [user.id]);
-      groupNetMap[group.id] = balances[user.id] || 0;
-
-      const simplified = simplifyDebts(balances);
-      const mMap = membersByGroup[group.id] || {};
-
-      for (const debt of simplified) {
-        if (debt.toUserId === user.id) {
-          totalOwedToYou += debt.amountPaise;
-          const other = mMap[debt.fromUserId]?.profile;
-          pendingActions.push({
-            groupId: group.id,
-            groupName: group.name,
-            fromUserId: debt.fromUserId,
-            toUserId: debt.toUserId,
-            amountPaise: debt.amountPaise,
-            otherName: getDisplayName(other),
-            otherAvatar: other?.avatar_url,
-            otherUpiId: other?.upi_id,
-            direction: 'owed',
-          });
-        }
-        if (debt.fromUserId === user.id) {
-          totalYouOwe += debt.amountPaise;
-          const other = mMap[debt.toUserId]?.profile;
-          pendingActions.push({
-            groupId: group.id,
-            groupName: group.name,
-            fromUserId: debt.fromUserId,
-            toUserId: debt.toUserId,
-            amountPaise: debt.amountPaise,
-            otherName: getDisplayName(other),
-            otherAvatar: other?.avatar_url,
-            otherUpiId: other?.upi_id,
-            direction: 'owe',
-          });
-        }
-      }
-    }
-  }
-
-  pendingActions.sort((a, b) => b.amountPaise - a.amountPaise);
-
-  const netBalance = totalOwedToYou - totalYouOwe;
-  const activeGroups = groups.filter((g) => !g.is_archived);
-  const recentExpenses = expenses.slice(0, 6);
+  const firstName = getDisplayName({
+    name: profile?.name || (user?.user_metadata?.name as string | undefined),
+    full_name:
+      profile?.full_name ||
+      (user?.user_metadata?.full_name as string | undefined),
+    email: profile?.email || user?.email,
+  }).split(' ')[0];
 
   const getUserExpenseImpact = (exp: Expense) => {
     if (!user) return { label: '', tone: 'muted' as const };
@@ -174,10 +165,10 @@ export function DashboardPage() {
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-48 rounded-xl bg-[#14171A] animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-28 rounded-2xl bg-[#14171A] animate-pulse" />
+        <div className="h-9 w-52 rounded-xl bg-[#14171A] animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2].map((i) => (
+            <div key={i} className="h-44 rounded-2xl bg-[#14171A] animate-pulse" />
           ))}
         </div>
       </div>
@@ -185,318 +176,277 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="space-y-7">
+      {/* Header — Zero global net clutter, pure sigma squad focus */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8B949E] mb-1">
-            Overview · {activeGroups.length} Active{' '}
-            {activeGroups.length === 1 ? 'Group' : 'Groups'}
+          <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#C8FF29] mb-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF29]" />
+            <span>
+              {groupCards.length} Active {groupCards.length === 1 ? 'Group' : 'Groups'}
+            </span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">
-            {
-              getDisplayName(
-                profile ?? {
-                  name: user?.user_metadata?.name as string | undefined,
-                  full_name: user?.user_metadata?.full_name as string | undefined,
-                  email: user?.email,
-                }
-              ).split(' ')[0]
-            }
-            &apos;s Ledger
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F5F7F8]">
+            {firstName}&apos;s Squads
           </h1>
+          <p className="text-xs text-[#8B949E] mt-1">
+            Each group tracks its own math. Clean splits. Zero noise.
+          </p>
         </div>
+
         <div className="flex items-center gap-2.5">
-          <Button variant="secondary" onClick={() => navigate('/settle')}>
-            <Scale className="h-4 w-4" />
-            Settle Up
+          <Button variant="secondary" onClick={() => navigate('/groups')}>
+            <Users className="h-4 w-4" />
+            New Group
           </Button>
           <Button
-            className="shadow-[0_0_24px_rgba(200,255,41,0.2)]"
+            className="shadow-[0_0_24px_rgba(200,255,41,0.22)]"
             onClick={() => navigate('/expenses/new')}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 stroke-[2.5]" />
             Add Expense
           </Button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-[#FF5C5C]/30 bg-[#FF5C5C]/10 p-4 text-xs text-[#FF5C5C] space-y-1">
-          <div className="font-semibold">Database connection issue</div>
-          <div className="opacity-90">{error}</div>
-          {error.includes('does not exist') && (
-            <div className="text-[#F5F7F8]/80 pt-1">
-              Run <code className="font-mono">supabase/migrations/001_initial_schema.sql</code> in your Supabase SQL Editor, then refresh.
-            </div>
-          )}
+        <div className="rounded-2xl border border-[#FF5C5C]/30 bg-[#FF5C5C]/10 p-4 text-xs text-[#FF5C5C]">
+          {error}
         </div>
       )}
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-white/[0.08] bg-[#111417] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
-        <div className="p-6">
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#8B949E]">
-            <span>You Owe</span>
-            <ArrowUpRight className="h-4 w-4 text-[#FF5C5C]" />
+      {/* Self-Contained Group Cards */}
+      {groupCards.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-white/[0.12] bg-[#0F1214] py-14 px-6 text-center space-y-3">
+          <Users className="h-9 w-9 text-[#C8FF29]/70 mx-auto" />
+          <div className="text-base font-bold text-[#F5F7F8]">
+            No squads yet
           </div>
-          <div className="mt-2.5 text-3xl font-extrabold font-mono-num text-[#FF5C5C]">
-            {formatINR(totalYouOwe)}
-          </div>
+          <p className="text-xs text-[#8B949E] max-w-xs mx-auto">
+            Create a group for your trip, hostel room, or hackathon team — every expense stays cleanly inside it.
+          </p>
+          <Button onClick={() => navigate('/groups')} className="mt-2">
+            <Plus className="h-4 w-4" />
+            Create Your First Group
+          </Button>
         </div>
-
-        <div className="p-6">
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#8B949E]">
-            <span>Owed to You</span>
-            <ArrowDownLeft className="h-4 w-4 text-[#34D399]" />
-          </div>
-          <div className="mt-2.5 text-3xl font-extrabold font-mono-num text-[#34D399]">
-            {formatINR(totalOwedToYou)}
-          </div>
-        </div>
-
-        <div className="p-6">
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#8B949E]">
-            <span>Net Balance</span>
-            <Badge variant={netBalance >= 0 ? 'lime' : 'danger'}>
-              {netBalance === 0 ? 'Settled' : netBalance > 0 ? 'In Credit' : 'In Debt'}
-            </Badge>
-          </div>
-          <div
-            className={`mt-2.5 text-3xl font-extrabold font-mono-num ${
-              netBalance >= 0 ? 'text-[#C8FF29]' : 'text-[#FF5C5C]'
-            }`}
-          >
-            {formatINR(netBalance, true)}
-          </div>
-        </div>
-      </div>
-
-      {/* Actionable "Who Owes Whom" Strip (Splitwise core view) */}
-      {pendingActions.length > 0 ? (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Quick Settlements</CardTitle>
-            <Link
-              to="/balances"
-              className="text-xs text-[#C8FF29] hover:underline font-medium"
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {groupCards.map(({ group, members, myNet, myDebts, expenseCount }) => (
+            <div
+              key={group.id}
+              className="group relative rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#13171B] to-[#0D1012] p-5 hover:border-[#C8FF29]/45 transition-all duration-300 shadow-[0_12px_40px_rgba(0,0,0,0.45)] flex flex-col justify-between gap-4"
             >
-              All balances
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {pendingActions.slice(0, 4).map((act, idx) => (
-                <div
-                  key={`${act.groupId}-${act.fromUserId}-${act.toUserId}-${idx}`}
-                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-white/[0.08] bg-[#0B0D0E]"
+              {/* Top Row: Name + Group-Only Balance */}
+              <div className="flex items-start justify-between gap-3">
+                <Link
+                  to={`/groups/${group.id}`}
+                  className="min-w-0 flex-1 space-y-1"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Avatar name={act.otherName} src={act.otherAvatar} size="sm" />
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#F5F7F8] truncate">
-                        {act.direction === 'owe' ? (
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-lg font-extrabold tracking-tight text-[#F5F7F8] group-hover:text-[#C8FF29] transition-colors truncate">
+                      {group.name}
+                    </h2>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#656E78] group-hover:text-[#C8FF29] group-hover:translate-x-0.5 transition-all shrink-0" />
+                  </div>
+                  <p className="text-[11px] text-[#8B949E] truncate">
+                    {group.description ||
+                      `${members.length} members · ${expenseCount} bills`}
+                  </p>
+                </Link>
+
+                {/* Group-Only Status Pill */}
+                <div className="text-right shrink-0">
+                  {myNet === 0 ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-[11px] font-semibold text-[#8B949E]">
+                      <CheckCircle2 className="h-3 w-3 text-[#C8FF29]" />
+                      Settled
+                    </span>
+                  ) : myNet > 0 ? (
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#34D399]">
+                        you get
+                      </div>
+                      <div className="text-lg font-extrabold font-mono-num text-[#34D399] leading-tight">
+                        {formatINR(myNet)}
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#FF5C5C]">
+                        you owe
+                      </div>
+                      <div className="text-lg font-extrabold font-mono-num text-[#FF5C5C] leading-tight">
+                        {formatINR(-myNet)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Inside-Group Payout Lines */}
+              {myDebts.length > 0 && (
+                <div className="space-y-2 border-t border-white/[0.06] pt-3">
+                  {myDebts.slice(0, 2).map((d, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between gap-2 rounded-xl bg-[#090B0C] border border-white/[0.06] px-3 py-2"
+                    >
+                      <span className="text-xs text-[#D1D5DB] truncate">
+                        {d.direction === 'owe' ? (
                           <>
-                            You owe <span className="text-[#FF5C5C]">{act.otherName}</span>
+                            Pay <strong className="text-white">{d.otherName}</strong>
                           </>
                         ) : (
                           <>
-                            <span className="text-[#34D399]">{act.otherName}</span> owes you
+                            <strong className="text-white">{d.otherName}</strong> owes you
                           </>
                         )}
-                      </div>
-                      <div className="text-[11px] text-[#8B949E] truncate">
-                        {act.groupName}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`text-xs font-bold font-mono-num ${
-                        act.direction === 'owe' ? 'text-[#FF5C5C]' : 'text-[#34D399]'
-                      }`}
-                    >
-                      {formatINR(act.amountPaise)}
-                    </span>
-                    {act.direction === 'owe' && act.otherUpiId && (
-                      <a
-                        href={`upi://pay?pa=${encodeURIComponent(
-                          act.otherUpiId
-                        )}&pn=${encodeURIComponent(act.otherName)}&am=${(
-                          act.amountPaise / 100
-                        ).toFixed(2)}&cu=INR&tn=${encodeURIComponent(
-                          `Settlr: ${act.groupName}`
-                        )}`}
-                        className="h-7 px-2.5 rounded-lg inline-flex items-center text-[11px] font-semibold bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 hover:bg-[#34D399]/25 transition-colors"
-                      >
-                        UPI
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          `/settle?groupId=${act.groupId}&payerId=${act.fromUserId}&receiverId=${act.toUserId}&amount=${(
-                            act.amountPaise / 100
-                          ).toFixed(2)}`
-                        )
-                      }
-                      className="h-7 px-2.5 rounded-lg bg-[#C8FF29]/15 text-[#C8FF29] border border-[#C8FF29]/30 hover:bg-[#C8FF29]/25 text-[11px] font-semibold transition-colors cursor-pointer"
-                    >
-                      Settle
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        activeGroups.length > 0 && (
-          <div className="rounded-2xl border border-[#34D399]/25 bg-[#34D399]/10 px-4 py-3 text-xs text-[#34D399] flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>You are completely settled up across all groups!</span>
-          </div>
-        )
-      )}
-
-      {/* Active Groups & Recent Transactions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Active Groups</CardTitle>
-            <Link
-              to="/groups"
-              className="text-xs text-[#C8FF29] hover:underline font-medium"
-            >
-              View all
-            </Link>
-          </CardHeader>
-          <CardContent>
-            {activeGroups.length === 0 ? (
-              <div className="py-8 text-center">
-                <Users className="h-8 w-8 text-[#939CA6] mx-auto mb-2 opacity-60" />
-                <p className="text-sm text-[#939CA6]">No active groups yet.</p>
-                <Button
-                  size="sm"
-                  className="mt-3"
-                  onClick={() => navigate('/groups')}
-                >
-                  Create or Join a Group
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {activeGroups.slice(0, 6).map((group) => {
-                  const net = groupNetMap[group.id] || 0;
-                  return (
-                    <Link
-                      key={group.id}
-                      to={`/groups/${group.id}`}
-                      className="flex items-center justify-between p-3 rounded-xl border border-[#262B31] bg-[#0B0D0E] hover:border-[#C8FF29]/40 transition-colors"
-                    >
-                      <div className="min-w-0 pr-3">
-                        <div className="text-sm font-medium text-[#F5F7F8] truncate">
-                          {group.name}
-                        </div>
-                        {group.description && (
-                          <div className="text-xs text-[#939CA6] truncate">
-                            {group.description}
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <span
-                          className={`text-xs font-semibold font-mono-num ${
-                            net > 0
-                              ? 'text-[#34D399]'
-                              : net < 0
-                              ? 'text-[#FF5C5C]'
-                              : 'text-[#8B949E]'
+                          className={`text-xs font-bold font-mono-num mr-0.5 ${
+                            d.direction === 'owe' ? 'text-[#FF5C5C]' : 'text-[#34D399]'
                           }`}
                         >
-                          {net === 0
-                            ? 'settled up'
-                            : net > 0
-                            ? `owed ${formatINR(net)}`
-                            : `owe ${formatINR(-net)}`}
+                          {formatINR(d.amountPaise)}
                         </span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#656E78]" />
+                        {d.direction === 'owe' && d.otherUpiId && (
+                          <a
+                            href={`upi://pay?pa=${encodeURIComponent(
+                              d.otherUpiId
+                            )}&pn=${encodeURIComponent(d.otherName)}&am=${(
+                              d.amountPaise / 100
+                            ).toFixed(2)}&cu=INR&tn=${encodeURIComponent(
+                              `Settlr: ${group.name}`
+                            )}`}
+                            className="h-6 px-2 rounded-md inline-flex items-center text-[10px] font-bold bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 hover:bg-[#34D399]/25"
+                          >
+                            UPI
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(
+                              `/settle?groupId=${group.id}&payerId=${d.fromUserId}&receiverId=${d.toUserId}&amount=${(
+                                d.amountPaise / 100
+                              ).toFixed(2)}`
+                            )
+                          }
+                          className="h-6 px-2 rounded-md bg-[#C8FF29]/15 text-[#C8FF29] border border-[#C8FF29]/30 hover:bg-[#C8FF29]/25 text-[10px] font-bold cursor-pointer"
+                        >
+                          Settle
+                        </button>
                       </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                    </div>
+                  ))}
+                </div>
+              )}
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Recent Transactions</CardTitle>
+              {/* Bottom Bar: Member Stack + Quick +Expense */}
+              <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                <div className="flex items-center -space-x-2">
+                  {members.slice(0, 4).map((m) => (
+                    <div
+                      key={m.user_id}
+                      className="rounded-full ring-2 ring-[#0D1012]"
+                    >
+                      <Avatar
+                        name={getDisplayName(m.profile)}
+                        src={m.profile?.avatar_url}
+                        size="sm"
+                      />
+                    </div>
+                  ))}
+                  {members.length > 4 && (
+                    <span className="h-7 w-7 rounded-full bg-[#1B1F24] ring-2 ring-[#0D1012] flex items-center justify-center text-[10px] font-bold text-[#939CA6]">
+                      +{members.length - 4}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/groups/${group.id}`)}
+                    className="h-8 px-3 rounded-xl border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] text-[11px] font-semibold text-[#D1D5DB] transition-colors cursor-pointer"
+                  >
+                    Open
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/expenses/new?groupId=${group.id}`)}
+                    className="h-8 px-3 rounded-xl bg-[#C8FF29] hover:bg-[#D8FF61] text-[#0B0D0E] text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                    Expense
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Recent Bills Strip */}
+      {recentExpenses.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#8B949E]">
+              Recent Bills
+            </h2>
             <Link
               to="/expenses"
               className="text-xs text-[#C8FF29] hover:underline font-medium"
             >
               View all
             </Link>
-          </CardHeader>
-          <CardContent>
-            {recentExpenses.length === 0 ? (
-              <div className="py-8 text-center">
-                <Receipt className="h-8 w-8 text-[#939CA6] mx-auto mb-2 opacity-60" />
-                <p className="text-sm text-[#939CA6]">No expenses recorded yet.</p>
-                <Button
-                  size="sm"
-                  className="mt-3"
-                  onClick={() => navigate('/expenses/new')}
+          </div>
+
+          <div className="rounded-2xl border border-white/[0.08] bg-[#0F1214] divide-y divide-white/[0.06]">
+            {recentExpenses.map((exp) => {
+              const impact = getUserExpenseImpact(exp);
+              return (
+                <Link
+                  key={exp.id}
+                  to={`/expenses/${exp.id}`}
+                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/[0.03] transition-colors"
                 >
-                  Add First Expense
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {recentExpenses.map((exp) => {
-                  const impact = getUserExpenseImpact(exp);
-                  return (
-                    <Link
-                      key={exp.id}
-                      to={`/expenses/${exp.id}`}
-                      className="flex items-center justify-between p-3 rounded-xl border border-[#262B31] bg-[#0B0D0E] hover:border-[#C8FF29]/40 transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-sm font-medium text-[#F5F7F8] truncate">
-                          {exp.title}
-                        </div>
-                        <div className="text-xs text-[#939CA6]">
-                          {exp.paid_by === user?.id
-                            ? 'You paid'
-                            : `${getDisplayName(exp.payer)} paid`}{' '}
-                          {formatINR(exp.amount_paise)} · {exp.category}
-                        </div>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-8 w-8 rounded-xl bg-[#181C20] border border-white/[0.06] flex items-center justify-center shrink-0">
+                      <Receipt className="h-3.5 w-3.5 text-[#C8FF29]" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#F5F7F8] truncate">
+                        {exp.title}
                       </div>
-                      <div className="text-right shrink-0 ml-3">
-                        <div
-                          className={`text-xs font-semibold font-mono-num ${
-                            impact.tone === 'positive'
-                              ? 'text-[#34D399]'
-                              : impact.tone === 'negative'
-                              ? 'text-[#FF5C5C]'
-                              : 'text-[#8B949E]'
-                          }`}
-                        >
-                          {impact.label}
-                        </div>
+                      <div className="text-[11px] text-[#8B949E] truncate">
+                        {groupNameMap[exp.group_id] || 'Group'} ·{' '}
+                        {exp.paid_by === user?.id
+                          ? 'You paid'
+                          : `${getDisplayName(exp.payer)} paid`}{' '}
+                        {formatINR(exp.amount_paise)}
                       </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                    </div>
+                  </div>
+                  <div
+                    className={`text-xs font-bold font-mono-num shrink-0 ${
+                      impact.tone === 'positive'
+                        ? 'text-[#34D399]'
+                        : impact.tone === 'negative'
+                        ? 'text-[#FF5C5C]'
+                        : 'text-[#8B949E]'
+                    }`}
+                  >
+                    {impact.label}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

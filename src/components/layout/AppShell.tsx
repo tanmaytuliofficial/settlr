@@ -16,6 +16,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { Avatar } from '@/components/ui/avatar';
 import { SettlrLogo } from '@/components/ui/logo';
+import { SettlrBuddy } from '@/components/common/SettlrBuddy';
 import { cn, getDisplayName } from '@/lib/utils';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -327,6 +328,7 @@ export function AppShell() {
           </div>
         </div>
       )}
+      <SettlrBuddy />
     </div>
   );
 }
