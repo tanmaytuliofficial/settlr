@@ -16,7 +16,7 @@ import {
 } from '@/lib/api';
 import { calculateMemberBalances, simplifyDebts } from '@/lib/finance';
 import { formatINR, getDisplayName } from '@/lib/utils';
-import type { Expense, Group, GroupMember, Settlement } from '@/types/database';
+import type { Expense, Group, GroupMember } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/ui/avatar';
 
