@@ -15,6 +15,7 @@ import {
   fetchUserGroups,
 } from '@/lib/api';
 import { calculateMemberBalances, simplifyDebts } from '@/lib/finance';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 import { formatINR, getDisplayName } from '@/lib/utils';
 import type { Expense, Group, GroupMember } from '@/types/database';
 import { Button } from '@/components/ui/button';
@@ -45,6 +46,9 @@ export function DashboardPage() {
   const [groupNameMap, setGroupNameMap] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [syncTick, setSyncTick] = useState(0);
+
+  useRealtimeSync(() => setSyncTick((t) => t + 1), 'dashboard', Boolean(user));
 
   useEffect(() => {
     if (!user) return;
@@ -136,7 +140,7 @@ export function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, syncTick]);
 
   const firstName = getDisplayName({
     name: profile?.name || (user?.user_metadata?.name as string | undefined),
@@ -323,6 +327,22 @@ export function DashboardPage() {
                             className="h-6 px-2 rounded-md inline-flex items-center text-[10px] font-bold bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 hover:bg-[#34D399]/25"
                           >
                             UPI
+                          </a>
+                        )}
+                        {d.direction === 'owed' && (
+                          <a
+                            href={`https://wa.me/?text=${encodeURIComponent(
+                              `Hey ${d.otherName}, gentle reminder for ${group.name} on Settlr: ${formatINR(
+                                d.amountPaise
+                              )} pending.${
+                                profile?.upi_id ? ` UPI: ${profile.upi_id}` : ''
+                              }\n${window.location.origin}/groups/${group.id}`
+                            )}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="h-6 px-2 rounded-md inline-flex items-center text-[10px] font-bold bg-[#25D366]/15 text-[#25D366] border border-[#25D366]/30 hover:bg-[#25D366]/25"
+                          >
+                            WA
                           </a>
                         )}
                         <button

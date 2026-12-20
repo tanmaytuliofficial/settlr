@@ -13,6 +13,7 @@ import {
   simplifyDebts,
   type SimplifiedDebt,
 } from '@/lib/finance';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 import { formatINR, getDisplayName } from '@/lib/utils';
 import type { Group, GroupMember } from '@/types/database';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,9 @@ export function BalancesPage() {
   const navigate = useNavigate();
   const [summaries, setSummaries] = useState<GroupBalanceSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncTick, setSyncTick] = useState(0);
+
+  useRealtimeSync(() => setSyncTick((t) => t + 1), 'balances', Boolean(user));
 
   useEffect(() => {
     if (!user) return;
@@ -69,7 +73,7 @@ export function BalancesPage() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, syncTick]);
 
   return (
     <div className="space-y-6">

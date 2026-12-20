@@ -26,6 +26,7 @@ import {
   fetchGroupSettlements,
 } from '@/lib/api';
 import { calculateMemberStats, simplifyDebts } from '@/lib/finance';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 import { formatINR, getDisplayName } from '@/lib/utils';
 import {
   EXPENSE_CATEGORIES,
@@ -60,6 +61,9 @@ export function GroupDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [syncTick, setSyncTick] = useState(0);
+
+  useRealtimeSync(() => setSyncTick((t) => t + 1), `group-${groupId || 'none'}`, Boolean(groupId));
 
   useEffect(() => {
     if (!groupId) return;
@@ -86,7 +90,7 @@ export function GroupDetailPage() {
     return () => {
       active = false;
     };
-  }, [groupId]);
+  }, [groupId, syncTick]);
 
   const handleGenerateInvite = async () => {
     if (!groupId || !user) return;
@@ -196,7 +200,9 @@ export function GroupDetailPage() {
       }
     }
     lines.push('', `Open group: ${window.location.href}`);
-    await navigator.clipboard.writeText(lines.join('\n'));
+    const text = lines.join('\n');
+    await navigator.clipboard.writeText(text).catch(() => {});
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     setReminderCopied(true);
     setTimeout(() => setReminderCopied(false), 2000);
   };
@@ -409,6 +415,18 @@ export function GroupDetailPage() {
                           Pay UPI
                         </a>
                       )}
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(
+                          `Hey ${fromName}, reminder for *${group.name}* on Settlr: ${formatINR(
+                            debt.amountPaise
+                          )} to ${toName}.${toUpi ? ` UPI: ${toUpi}` : ''}\n${window.location.href}`
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="h-7 px-2.5 rounded-lg inline-flex items-center text-[11px] font-semibold bg-[#25D366]/15 text-[#25D366] border border-[#25D366]/30 hover:bg-[#25D366]/25"
+                      >
+                        WhatsApp
+                      </a>
                       <Button
                         size="sm"
                         onClick={() =>
