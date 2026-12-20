@@ -413,6 +413,31 @@ export async function uploadFile(
   return data.publicUrl;
 }
 
+export async function deleteGroup(groupId: string): Promise<void> {
+  // Delete child rows first so it works cleanly even if FK cascade isn't configured
+  const { data: exps } = await supabase
+    .from('expenses')
+    .select('id')
+    .eq('group_id', groupId);
+
+  const expenseIds = (exps ?? []).map((e) => e.id as string);
+  if (expenseIds.length > 0) {
+    await supabase
+      .from('expense_participants')
+      .delete()
+      .in('expense_id', expenseIds);
+  }
+
+  await supabase.from('expenses').delete().eq('group_id', groupId);
+  await supabase.from('settlements').delete().eq('group_id', groupId);
+  await supabase.from('activity_logs').delete().eq('group_id', groupId);
+  await supabase.from('invitations').delete().eq('group_id', groupId);
+  await supabase.from('group_members').delete().eq('group_id', groupId);
+
+  const { error } = await supabase.from('groups').delete().eq('id', groupId);
+  if (error) throw error;
+}
+
 export async function updateUserProfile(
   userId: string,
   updates: Partial<Pick<Profile, 'name' | 'avatar_url' | 'upi_id'>>

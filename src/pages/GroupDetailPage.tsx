@@ -10,11 +10,13 @@ import {
   Receipt,
   Scale,
   Share2,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import {
   createInvitation,
+  deleteGroup,
   fetchGroupExpenses,
   fetchGroupMembers,
   fetchGroupSettlements,
@@ -39,6 +41,9 @@ export function GroupDetailPage() {
   const [loading, setLoading] = useState(true);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!groupId) return;
@@ -86,6 +91,21 @@ export function GroupDetailPage() {
     const next = !group.is_archived;
     await supabase.from('groups').update({ is_archived: next }).eq('id', group.id);
     setGroup({ ...group, is_archived: next });
+  };
+
+  const handleDeleteGroup = async () => {
+    if (!group) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteGroup(group.id);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : 'Could not delete group.'
+      );
+      setDeleting(false);
+    }
   };
 
   const handleExportCsv = () => {
@@ -185,6 +205,17 @@ export function GroupDetailPage() {
           <Button variant="secondary" size="sm" onClick={handleToggleArchive}>
             <Archive className="h-4 w-4" />
             {group.is_archived ? 'Unarchive' : 'Archive'}
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              setDeleteError(null);
+              setConfirmDelete(true);
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+            Delete
           </Button>
           <Button
             variant="secondary"
@@ -334,6 +365,49 @@ export function GroupDetailPage() {
           )}
         </CardContent>
       </Card>
+      {confirmDelete && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !deleting && setConfirmDelete(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl border border-[#FF5C5C]/30 bg-[#111417] p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold text-[#F5F7F8]">
+                Delete &ldquo;{group.name}&rdquo;?
+              </h3>
+              <p className="text-xs text-[#939CA6] leading-relaxed">
+                This will permanently remove the group, all its expenses ({expenses.length}), settlements ({settlements.length}), and member records. This cannot be undone.
+              </p>
+            </div>
+            {deleteError && (
+              <div className="rounded-xl border border-[#FF5C5C]/30 bg-[#FF5C5C]/10 p-2.5 text-xs text-[#FF5C5C]">
+                {deleteError}
+              </div>
+            )}
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                disabled={deleting}
+                onClick={handleDeleteGroup}
+              >
+                {deleting ? 'Deleting...' : 'Delete Permanently'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
