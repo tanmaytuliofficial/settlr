@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/icon-192.svg', 'icons/icon-512.svg'],
       manifest: {
-        name: 'SETTLR — Spend together. Settle smarter.',
-        short_name: 'SETTLR',
+        name: 'Settlr by HackLab',
+        short_name: 'Settlr',
         description:
           'Modern group expense management for college clubs, hackathon teams, friends, and communities.',
         theme_color: '#0B0D0E',
