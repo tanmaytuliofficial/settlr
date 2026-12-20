@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { updateUserProfile, uploadFile } from '@/lib/api';
+import { getDisplayName } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,11 +17,18 @@ export function ProfilePage() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (profile) {
-      setName(profile.name || '');
-      setUpiId(profile.upi_id || '');
+    if (profile || user) {
+      const resolvedName = getDisplayName({
+        name: profile?.name || (user?.user_metadata?.name as string | undefined),
+        full_name:
+          profile?.full_name ||
+          (user?.user_metadata?.full_name as string | undefined),
+        email: profile?.email || user?.email,
+      });
+      setName(resolvedName === 'Member' ? '' : resolvedName);
+      setUpiId(profile?.upi_id || '');
     }
-  }, [profile]);
+  }, [profile, user]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +75,7 @@ export function ProfilePage() {
               size="lg"
             />
             <div>
-              <CardTitle>{name || 'HackLab Member'}</CardTitle>
+              <CardTitle>{name || getDisplayName({ email: user?.email })}</CardTitle>
               <p className="text-xs text-[#939CA6]">{user?.email}</p>
             </div>
           </div>

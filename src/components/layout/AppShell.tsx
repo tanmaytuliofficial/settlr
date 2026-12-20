@@ -16,7 +16,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { Avatar } from '@/components/ui/avatar';
 import { SettlrLogo } from '@/components/ui/logo';
-import { cn } from '@/lib/utils';
+import { cn, getDisplayName } from '@/lib/utils';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -91,8 +91,13 @@ export function AppShell() {
     }
   };
 
-  const displayName =
-    profile?.name || user?.email?.split('@')[0] || 'HackLab Member';
+  const displayName = getDisplayName({
+    name: profile?.name || (user?.user_metadata?.name as string | undefined),
+    full_name:
+      profile?.full_name ||
+      (user?.user_metadata?.full_name as string | undefined),
+    email: profile?.email || user?.email,
+  });
 
   return (
     <div className="min-h-screen bg-[#0B0D0E] text-[#F5F7F8] flex">
