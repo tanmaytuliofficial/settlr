@@ -170,26 +170,54 @@ export function LandingPage() {
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Card 1: Crisp White — Live Multiplayer Splits */}
+              {/* Card 1: Crisp White — Smart Split Visualizer */}
               <div className="group rounded-[32px] bg-[#F5F7F2] text-[#0B0D0E] p-7 min-h-[360px] flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-                <div className="relative flex-1 flex flex-col justify-center gap-3 py-4">
-                  <div className="h-12 rounded-2xl bg-[#E9ECE5] px-4 flex items-center">
-                    <div className="h-2.5 w-20 rounded-full bg-[#CBD2C4]" />
-                  </div>
-                  <div className="h-12 rounded-2xl bg-[#E9ECE5] px-4 flex items-center relative">
-                    <div className="h-2.5 w-24 rounded-full bg-[#CBD2C4]" />
-                    <span className="absolute -top-3.5 left-6 px-3 py-1 rounded-full bg-[#C8FF29] text-[#0B0D0E] text-[11px] font-bold shadow-md transition-transform duration-300 group-hover:translate-x-1">
-                      Ansh: paid auto ₹120
-                    </span>
-                  </div>
-                  <div className="h-12 rounded-2xl bg-[#E9ECE5] px-4 flex items-center relative">
-                    <div className="h-2.5 w-16 rounded-full bg-[#CBD2C4]" />
-                    <span className="absolute -top-2 right-2 px-3 py-1 rounded-full bg-[#0B0D0E] text-[#C8FF29] text-[11px] font-bold shadow-md transition-transform duration-300 group-hover:-translate-x-1">
-                      Tanmay: split equal
-                    </span>
-                    <span className="absolute -bottom-3.5 left-12 px-2.5 py-0.5 rounded-full bg-[#34D399] text-[#0B0D0E] text-[10px] font-extrabold shadow-sm">
-                      Manan
-                    </span>
+                <div className="flex-1 flex flex-col justify-center py-2">
+                  <div className="rounded-[24px] bg-white border border-[#0B0D0E]/[0.08] p-4 shadow-[0_12px_28px_rgba(0,0,0,0.08)] space-y-3 transition-transform duration-300 group-hover:scale-[1.03]">
+                    <div className="flex items-center justify-between pb-2.5 border-b border-[#0B0D0E]/[0.08]">
+                      <div>
+                        <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280]">
+                          Team Dinner
+                        </div>
+                        <div className="text-lg font-extrabold font-mono-num text-[#0B0D0E]">
+                          ₹1,200
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-[#C8FF29] text-[#0B0D0E] text-[10px] font-extrabold">
+                        EQUAL
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {[
+                        { name: 'Tanmay', share: '₹400', tag: 'Paid' },
+                        { name: 'Ansh', share: '₹400', tag: 'Owes' },
+                        { name: 'Manan', share: '₹400', tag: 'Owes' },
+                      ].map((row) => (
+                        <div
+                          key={row.name}
+                          className="flex items-center justify-between rounded-xl bg-[#F5F7F2] px-3 py-2 text-xs"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="h-5 w-5 rounded-full bg-[#0B0D0E] text-[#C8FF29] text-[10px] font-black flex items-center justify-center">
+                              {row.name[0]}
+                            </span>
+                            <span className="font-bold">{row.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`text-[10px] font-semibold ${
+                                row.tag === 'Paid' ? 'text-[#059669]' : 'text-[#6B7280]'
+                              }`}
+                            >
+                              {row.tag}
+                            </span>
+                            <span className="font-mono-num font-extrabold">
+                              {row.share}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
                 <div className="pt-4">
