@@ -313,40 +313,107 @@ export function LandingPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {[
-                {
-                  step: '01',
-                  title: 'Create a squad',
-                  desc: 'Start a group for your trip, hostel room, or hackathon team and share one invite link.',
-                },
-                {
-                  step: '02',
-                  title: 'Drop bills in 3 seconds',
-                  desc: 'Pick Equal, Exact ₹, Percentage, or Shares — Settlr splits down to the exact paise.',
-                },
-                {
-                  step: '03',
-                  title: 'Settle in 1-tap UPI',
-                  desc: 'We simplify messy group debts into the fewest payouts with instant UPI & WhatsApp nudges.',
-                },
-              ].map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-3xl border border-white/[0.08] bg-[#111417] p-7 hover:border-[#C8FF29]/45 transition-colors flex flex-col justify-between gap-6"
-                >
-                  <span className="font-mono text-4xl font-extrabold text-[#C8FF29]/35">
-                    {item.step}
+              {/* Step 01 */}
+              <div className="group relative overflow-hidden rounded-3xl border border-white/[0.09] bg-gradient-to-b from-[#14181A] to-[#0D1011] p-7 hover:border-[#C8FF29]/50 transition-all duration-300 flex flex-col justify-between gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+                <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[#C8FF29]/10 blur-2xl group-hover:bg-[#C8FF29]/20 transition-colors" />
+                <div className="flex items-start justify-between">
+                  <span className="font-mono text-4xl font-extrabold text-[#C8FF29]">
+                    01
                   </span>
-                  <div>
-                    <h3 className="text-xl font-extrabold text-[#F5F7F8]">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-[#8B949E] mt-2 leading-relaxed">
-                      {item.desc}
-                    </p>
+                  <div className="flex -space-x-2">
+                    {['T', 'A', 'K'].map((ch, idx) => (
+                      <span
+                        key={ch}
+                        className={`h-7 w-7 rounded-full ring-2 ring-[#111417] flex items-center justify-center text-[10px] font-black ${
+                          idx === 0
+                            ? 'bg-[#C8FF29] text-[#0B0D0E]'
+                            : idx === 1
+                            ? 'bg-[#34D399] text-[#0B0D0E]'
+                            : 'bg-[#F5F7F8] text-[#0B0D0E]'
+                        }`}
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                    <span className="h-7 w-7 rounded-full bg-[#1E2429] ring-2 ring-[#111417] flex items-center justify-center text-[9px] font-bold text-[#939CA6]">
+                      +2
+                    </span>
                   </div>
                 </div>
-              ))}
+
+                {/* Mini Invite Link Pill */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#090B0C] px-3 py-2 flex items-center justify-between text-[11px] font-mono">
+                  <span className="text-[#8B949E] truncate">settlr.scalyth.tech/join/goa</span>
+                  <span className="text-[#C8FF29] font-bold shrink-0 ml-2">COPY</span>
+                </div>
+
+                <div>
+                  <h3 className="text-xl font-extrabold text-[#F5F7F8]">
+                    Create a squad
+                  </h3>
+                  <p className="text-sm text-[#8B949E] mt-1.5 leading-relaxed">
+                    Start a group for your trip, hostel room, or hackathon team and share one invite link.
+                  </p>
+                </div>
+              </div>
+
+              {/* Step 02 */}
+              <div className="group relative overflow-hidden rounded-3xl border border-white/[0.09] bg-gradient-to-b from-[#14181A] to-[#0D1011] p-7 hover:border-[#C8FF29]/50 transition-all duration-300 flex flex-col justify-between gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+                <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[#C8FF29]/10 blur-2xl group-hover:bg-[#C8FF29]/20 transition-colors" />
+                <div className="flex items-start justify-between">
+                  <span className="font-mono text-4xl font-extrabold text-[#C8FF29]">
+                    02
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full border border-[#C8FF29]/30 bg-[#C8FF29]/10 text-[10px] font-mono font-bold text-[#C8FF29]">
+                    ₹1,500 → ₹300
+                  </span>
+                </div>
+
+                {/* Mini Split Mode Chips */}
+                <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-white/[0.08] bg-[#090B0C] p-1.5 text-[10px] font-bold text-center">
+                  <span className="rounded-lg bg-[#C8FF29] text-[#0B0D0E] py-1.5">Equal</span>
+                  <span className="rounded-lg text-[#8B949E] py-1.5">₹</span>
+                  <span className="rounded-lg text-[#8B949E] py-1.5">%</span>
+                  <span className="rounded-lg text-[#8B949E] py-1.5">Shares</span>
+                </div>
+
+                <div>
+                  <h3 className="text-xl font-extrabold text-[#F5F7F8]">
+                    Drop bills in 3 seconds
+                  </h3>
+                  <p className="text-sm text-[#8B949E] mt-1.5 leading-relaxed">
+                    Pick Equal, Exact ₹, Percentage, or Shares — Settlr splits down to the exact paise.
+                  </p>
+                </div>
+              </div>
+
+              {/* Step 03 */}
+              <div className="group relative overflow-hidden rounded-3xl border border-white/[0.09] bg-gradient-to-b from-[#14181A] to-[#0D1011] p-7 hover:border-[#34D399]/50 transition-all duration-300 flex flex-col justify-between gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+                <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[#34D399]/10 blur-2xl group-hover:bg-[#34D399]/20 transition-colors" />
+                <div className="flex items-start justify-between">
+                  <span className="font-mono text-4xl font-extrabold text-[#34D399]">
+                    03
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full border border-[#34D399]/35 bg-[#34D399]/15 text-[10px] font-mono font-bold text-[#34D399]">
+                    UPI ✓
+                  </span>
+                </div>
+
+                {/* Mini Settlement Row */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#090B0C] px-3 py-2 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#D1D5DB]">Ansh → Tanmay</span>
+                  <span className="font-mono font-extrabold text-[#C8FF29]">₹400</span>
+                </div>
+
+                <div>
+                  <h3 className="text-xl font-extrabold text-[#F5F7F8]">
+                    Settle in 1-tap UPI
+                  </h3>
+                  <p className="text-sm text-[#8B949E] mt-1.5 leading-relaxed">
+                    We simplify messy group debts into the fewest payouts with instant UPI &amp; WhatsApp nudges.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
