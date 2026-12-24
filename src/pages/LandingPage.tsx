@@ -303,108 +303,208 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.08] bg-[#090B0C] pt-14 pb-10 px-4 md:px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between gap-10 pb-12 border-b border-white/[0.08]">
-            <div className="max-w-sm space-y-4">
-              <SettlrLogo />
-              <p className="text-xs text-[#8B949E] leading-relaxed">
-                Settlr is a modern group expense platform by HackLab — built for
-                squads, hackathon teams, trips, and communities to split bills
-                fairly and settle smarter.
-              </p>
-              <div className="flex items-center gap-2.5 pt-1">
-                <a
-                  href="https://github.com/tanmaytuliofficial/settlr"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub"
-                  className="h-9 w-9 rounded-xl border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
-                >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-                  </svg>
-                </a>
-                <a
-                  href="https://www.instagram.com/teamhacklab/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Instagram"
-                  className="h-9 w-9 rounded-xl border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
-                >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z" />
-                  </svg>
-                </a>
-                <a
-                  href="https://www.linkedin.com/company/teamhacklab/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn"
-                  className="h-9 w-9 rounded-xl border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
-                >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                  </svg>
-                </a>
-                <a
-                  href="https://hacklab.scalyth.tech"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Community"
-                  className="h-9 w-9 rounded-xl border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
-                >
-                  <Send className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
+      {/* Google Labs-Style Giant Footer with Bouncing 3D Golden Coin */}
+      <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#090B0C] pt-10 pb-8 px-4 md:px-8">
+        <style>{`
+          @keyframes settlrCoinDrop {
+            0% {
+              transform: translate(-180px, -190px) rotateY(0deg) rotateZ(-28deg) scale(0.95);
+              opacity: 0;
+            }
+            8% {
+              opacity: 1;
+            }
+            28% {
+              transform: translate(-40px, 0px) rotateY(540deg) rotateZ(10deg) scale(1);
+            }
+            40% {
+              transform: translate(15px, -78px) rotateY(900deg) rotateZ(18deg) scale(1.03);
+            }
+            52% {
+              transform: translate(65px, 0px) rotateY(1260deg) rotateZ(-8deg) scale(1);
+            }
+            60% {
+              transform: translate(98px, -36px) rotateY(1500deg) rotateZ(12deg) scale(1);
+            }
+            68% {
+              transform: translate(128px, 0px) rotateY(1800deg) rotateZ(0deg) scale(1);
+            }
+            78% {
+              transform: translate(185px, 14px) rotateY(2160deg) rotateZ(45deg) scale(0.96);
+              opacity: 1;
+            }
+            90% {
+              transform: translate(260px, 95px) rotateY(2520deg) rotateZ(120deg) scale(0.88);
+              opacity: 0;
+            }
+            100% {
+              transform: translate(260px, 95px) rotateY(2520deg) rotateZ(120deg) scale(0.88);
+              opacity: 0;
+            }
+          }
+          @keyframes settlrCoinShadow {
+            0%, 8% { transform: translate(-180px, 0) scale(0.2); opacity: 0; }
+            28% { transform: translate(-40px, 0) scale(1); opacity: 0.55; }
+            40% { transform: translate(15px, 0) scale(0.45); opacity: 0.25; }
+            52% { transform: translate(65px, 0) scale(0.95); opacity: 0.5; }
+            60% { transform: translate(98px, 0) scale(0.55); opacity: 0.25; }
+            68% { transform: translate(128px, 0) scale(0.9); opacity: 0.45; }
+            85%, 100% { transform: translate(230px, 0) scale(0.15); opacity: 0; }
+          }
+        `}</style>
 
-            <div className="md:text-right">
-              <div className="text-[11px] font-semibold tracking-widest uppercase text-[#656E78] mb-4">
-                PRODUCT
-              </div>
-              <ul className="space-y-2.5 text-xs text-[#8B949E]">
-                <li>
-                  <Link to="/dashboard" className="hover:text-[#F5F7F8] transition-colors">
-                    Overview
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/groups" className="hover:text-[#F5F7F8] transition-colors">
-                    My Groups
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/balances" className="hover:text-[#F5F7F8] transition-colors">
-                    Balances
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/settle" className="hover:text-[#F5F7F8] transition-colors">
-                    Settle Up
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/auth" className="hover:text-[#F5F7F8] transition-colors">
-                    Sign In
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href="https://hacklab.scalyth.tech"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-[#C8FF29] transition-colors"
-                  >
-                    HackLab Portal
-                  </a>
-                </li>
-              </ul>
+        <div className="max-w-7xl mx-auto">
+          {/* Top hairline row (Google Labs style) */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-white/[0.08] text-xs text-[#939CA6]">
+            <div className="font-medium text-[#D1D5DB]">
+              Built by <span className="text-[#F5F7F8] font-bold">HackLab Community</span> · On a Mission
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link to="/dashboard" className="hover:text-[#F5F7F8] transition-colors">Overview</Link>
+              <Link to="/groups" className="hover:text-[#F5F7F8] transition-colors">My Groups</Link>
+              <Link to="/balances" className="hover:text-[#F5F7F8] transition-colors">Balances</Link>
+              <Link to="/settle" className="hover:text-[#F5F7F8] transition-colors">Settle Up</Link>
+              <Link to="/auth" className="hover:text-[#F5F7F8] transition-colors">Sign In</Link>
+              <a
+                href="https://hacklab.scalyth.tech"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#C8FF29] hover:underline font-medium"
+              >
+                HackLab Portal
+              </a>
             </div>
           </div>
 
-          <div className="pt-6 text-xs text-[#656E78]">
-            © {new Date().getFullYear()} Settlr by HackLab. All rights reserved.
+          {/* Massive Giant Wordmark + Bouncing 3D Golden Coin */}
+          <div className="relative py-10 sm:py-14 md:py-16 flex items-center justify-center overflow-hidden select-none">
+            {/* Soft lime ambient floor glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-32 opacity-25 blur-3xl"
+              style={{
+                background: 'radial-gradient(ellipse at center, rgba(200,255,41,0.45) 0%, transparent 70%)',
+              }}
+            />
+
+            {/* Giant Wordmark */}
+            <div
+              className="relative font-extrabold tracking-[-0.055em] leading-[0.82] bg-gradient-to-b from-[#F5F7F8] via-[#E5E9EC] to-[#8B949E]/70 bg-clip-text text-transparent text-center"
+              style={{ fontSize: 'clamp(5.2rem, 23vw, 20rem)' }}
+            >
+              Settlr
+              <span className="text-[#C8FF29]">.</span>
+            </div>
+
+            {/* Golden Coin Shadow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-12 sm:bottom-14 left-1/2 -ml-7 w-14 h-3 rounded-full bg-black blur-sm"
+              style={{ animation: 'settlrCoinShadow 5.2s ease-in-out infinite' }}
+            />
+
+            {/* Bouncing Spinning 3D Golden Coin */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-12 sm:bottom-14 left-1/2 -ml-8 w-16 h-16 sm:w-20 sm:h-20"
+              style={{
+                perspective: '600px',
+                animation: 'settlrCoinDrop 5.2s cubic-bezier(0.32, 0.08, 0.35, 1) infinite',
+                transformStyle: 'preserve-3d',
+              }}
+            >
+              <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_12px_28px_rgba(245,158,11,0.65)]">
+                <defs>
+                  <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FFF7CC" />
+                    <stop offset="35%" stopColor="#FBBF24" />
+                    <stop offset="70%" stopColor="#D97706" />
+                    <stop offset="100%" stopColor="#FEF08A" />
+                  </linearGradient>
+                  <radialGradient id="goldFace" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stopColor="#FFFBEB" />
+                    <stop offset="32%" stopColor="#FCD34D" />
+                    <stop offset="72%" stopColor="#F59E0B" />
+                    <stop offset="100%" stopColor="#B45309" />
+                  </radialGradient>
+                </defs>
+                {/* Outer coin rim */}
+                <circle cx="50" cy="50" r="47" fill="url(#goldRim)" stroke="#92400E" strokeWidth="2" />
+                {/* Inner face */}
+                <circle cx="50" cy="50" r="39" fill="url(#goldFace)" stroke="#FEF3C7" strokeWidth="1.5" />
+                {/* Subtle inner ring */}
+                <circle cx="50" cy="50" r="33" fill="none" stroke="#B45309" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.65" />
+                {/* Rupee Symbol */}
+                <text
+                  x="50"
+                  y="62"
+                  textAnchor="middle"
+                  fill="#78350F"
+                  fontFamily="Inter, system-ui, sans-serif"
+                  fontWeight="900"
+                  fontSize="38"
+                >
+                  ₹
+                </text>
+                {/* Specular highlight */}
+                <ellipse cx="36" cy="27" rx="13" ry="5" fill="#FFFFFF" opacity="0.45" transform="rotate(-24 36 27)" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Bottom hairline legal + socials row */}
+          <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <SettlrLogo size="sm" />
+              <span className="text-[11px] uppercase tracking-widest text-[#656E78]">
+                © {new Date().getFullYear()} Settlr by HackLab
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <a
+                href="https://github.com/hacklab-community"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                className="h-8 w-8 rounded-lg border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.instagram.com/teamhacklab/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="h-8 w-8 rounded-lg border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.linkedin.com/company/teamhacklab/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn"
+                className="h-8 w-8 rounded-lg border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                </svg>
+              </a>
+              <a
+                href="https://hacklab.scalyth.tech"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Community"
+                className="h-8 w-8 rounded-lg border border-white/[0.08] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/20 transition-colors"
+              >
+                <Send className="h-3.5 w-3.5" />
+              </a>
+            </div>
           </div>
         </div>
       </footer>
