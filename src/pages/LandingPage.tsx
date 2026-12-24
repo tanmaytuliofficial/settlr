@@ -191,7 +191,7 @@ export function LandingPage() {
                       {[
                         { name: 'Tanmay', share: '₹400', tag: 'Paid' },
                         { name: 'Ansh', share: '₹400', tag: 'Owes' },
-                        { name: 'Manan', share: '₹400', tag: 'Owes' },
+                        { name: 'Kabir', share: '₹400', tag: 'Owes' },
                       ].map((row) => (
                         <div
                           key={row.name}

@@ -17,7 +17,7 @@ const RAIN_ITEMS: RainItem[] = [
   { id: 2, left: '13%', duration: '13.2s', delay: '-3.2s', rotate: '8deg', scale: 0.94, kind: 'upi', label: 'Ansh paid Auto', sub: '₹120 · UPI ✓' },
   { id: 3, left: '24%', duration: '12.4s', delay: '-6.5s', rotate: '-6deg', scale: 0.92, kind: 'receipt', label: 'PIZZA HUT', sub: '₹850.00' },
   { id: 4, left: '36%', duration: '14.5s', delay: '-9.1s', rotate: '14deg', scale: 0.96, kind: 'inr', label: '₹500' },
-  { id: 5, left: '47%', duration: '10.8s', delay: '-2.1s', rotate: '-8deg', scale: 0.92, kind: 'upi', label: 'Manan settled', sub: '₹400 · Paid ✓' },
+  { id: 5, left: '47%', duration: '10.8s', delay: '-2.1s', rotate: '-8deg', scale: 0.92, kind: 'upi', label: 'Kabir settled', sub: '₹400 · Paid ✓' },
   { id: 6, left: '59%', duration: '13.6s', delay: '-7.4s', rotate: '11deg', scale: 1.0, kind: 'dollar', label: '$100' },
   { id: 7, left: '70%', duration: '11.9s', delay: '-4.2s', rotate: '-7deg', scale: 0.94, kind: 'upi', label: 'Riya paid Chai', sub: '₹60 · UPI ✓' },
   { id: 8, left: '82%', duration: '13.8s', delay: '-10.2s', rotate: '12deg', scale: 0.94, kind: 'receipt', label: 'UBER SHARE', sub: '₹240.00' },
