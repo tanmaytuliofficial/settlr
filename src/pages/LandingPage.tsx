@@ -153,6 +153,15 @@ export function LandingPage() {
           <HeroRain />
 
           <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
+            {/* Subtle soft radial dark halo behind headline so falling bills frame it cleanly */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-12 -inset-y-10 -z-10 rounded-full blur-3xl"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(9,11,12,0.92) 35%, rgba(9,11,12,0.45) 70%, transparent 100%)',
+              }}
+            />
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/[0.12] bg-[#090B0C]/80 backdrop-blur-md text-xs font-medium text-[#C8FF29] mb-8">
               <Sparkles className="h-3.5 w-3.5" />
               Built for HackLab &amp; student-led communities
