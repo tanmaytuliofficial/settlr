@@ -33,64 +33,6 @@ const RAIN_ITEMS: RainItem[] = [
   { id: 18, left: '52%', duration: '12.8s', delay: '-6.9s', rotate: '8deg', scale: 0.92, kind: 'upi', label: 'Hostel Wi-Fi', sub: '₹1,200 · 4 ppl' },
 ];
 
-const DollarBill: React.FC<{ amount: string }> = ({ amount }) => (
-  <svg
-    width="124"
-    height="60"
-    viewBox="0 0 124 60"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className="drop-shadow-[0_10px_24px_rgba(16,185,129,0.35)]"
-  >
-    <rect width="124" height="60" rx="6" fill="#0F3A2B" stroke="#34D399" strokeWidth="1.6" />
-    <rect x="4" y="4" width="116" height="52" rx="3" stroke="#6EE7B7" strokeWidth="0.9" strokeDasharray="3 2" opacity="0.85" />
-    <circle cx="62" cy="30" r="17" fill="#14533C" stroke="#6EE7B7" strokeWidth="1.2" />
-    <text x="62" y="36" textAnchor="middle" fill="#D1FAE5" fontFamily="Georgia, serif" fontWeight="bold" fontSize="18">
-      $
-    </text>
-    <text x="10" y="16" fill="#A7F3D0" fontFamily="monospace" fontWeight="800" fontSize="9">
-      {amount}
-    </text>
-    <text x="114" y="16" textAnchor="end" fill="#A7F3D0" fontFamily="monospace" fontWeight="800" fontSize="9">
-      {amount}
-    </text>
-    <text x="10" y="51" fill="#6EE7B7" fontFamily="monospace" fontWeight="800" fontSize="9">
-      {amount}
-    </text>
-    <text x="114" y="51" textAnchor="end" fill="#6EE7B7" fontFamily="monospace" fontWeight="800" fontSize="9">
-      {amount}
-    </text>
-    <line x1="22" y1="30" x2="39" y2="30" stroke="#6EE7B7" strokeWidth="0.8" opacity="0.6" />
-    <line x1="85" y1="30" x2="102" y2="30" stroke="#6EE7B7" strokeWidth="0.8" opacity="0.6" />
-  </svg>
-);
-
-const InrNote: React.FC<{ amount: string }> = ({ amount }) => (
-  <svg
-    width="124"
-    height="58"
-    viewBox="0 0 124 58"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className="drop-shadow-[0_10px_24px_rgba(200,255,41,0.28)]"
-  >
-    <rect width="124" height="58" rx="6" fill="#2A3122" stroke="#C8FF29" strokeWidth="1.5" />
-    <rect x="4" y="4" width="116" height="50" rx="3" stroke="#E4FF9A" strokeWidth="0.8" opacity="0.65" />
-    <rect x="42" y="10" width="40" height="38" rx="4" fill="#3B452D" opacity="0.7" />
-    <text x="62" y="34" textAnchor="middle" fill="#ECFFB8" fontFamily="monospace" fontWeight="900" fontSize="14">
-      {amount}
-    </text>
-    <text x="10" y="16" fill="#C8FF29" fontFamily="monospace" fontWeight="800" fontSize="9">
-      INR
-    </text>
-    <text x="114" y="50" textAnchor="end" fill="#C8FF29" fontFamily="monospace" fontWeight="800" fontSize="9">
-      {amount}
-    </text>
-    <circle cx="24" cy="36" r="8" stroke="#C8FF29" strokeWidth="1" opacity="0.5" />
-    <circle cx="100" cy="22" r="6" stroke="#E4FF9A" strokeWidth="1" opacity="0.5" />
-  </svg>
-);
-
 const ReceiptBill: React.FC<{ store: string; amount: string }> = ({ store, amount }) => (
   <div className="w-[104px] rounded-lg bg-[#F5F5F0] text-[#111417] px-2.5 py-2 shadow-[0_10px_24px_rgba(0,0,0,0.65)] border-t-[3px] border-dashed border-[#090B0C]">
     <div className="text-[8px] font-mono font-black tracking-widest text-[#374151] text-center">
@@ -161,8 +103,22 @@ export const HeroRain: React.FC = () => {
             </div>
           )}
 
-          {item.kind === 'dollar' && <DollarBill amount={item.label} />}
-          {item.kind === 'inr' && <InrNote amount={item.label} />}
+          {item.kind === 'dollar' && (
+            <img
+              src="/dollar-100.png"
+              alt="$100 bill"
+              draggable={false}
+              className="w-[148px] sm:w-[168px] h-auto rounded-sm shadow-[0_14px_32px_rgba(0,0,0,0.75)] select-none"
+            />
+          )}
+          {item.kind === 'inr' && (
+            <img
+              src="/inr-100.jpg"
+              alt="₹100 note"
+              draggable={false}
+              className="w-[148px] sm:w-[168px] h-auto rounded-sm shadow-[0_14px_32px_rgba(0,0,0,0.75)] select-none"
+            />
+          )}
           {item.kind === 'receipt' && (
             <ReceiptBill store={item.label} amount={item.sub || '₹0'} />
           )}
