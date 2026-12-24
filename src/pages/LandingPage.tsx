@@ -2,13 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Scale,
   Send,
   Sparkles,
-  Split,
-  Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SettlrLogo } from '@/components/ui/logo';
@@ -77,38 +72,6 @@ function KineticWord({
 export function LandingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [activeCard, setActiveCard] = useState(0);
-
-  const featureCards = [
-    {
-      tag: 'SMART SPLITS',
-      icon: Split,
-      headline: 'Split bills faster than your friends reply.',
-      body: 'Equal, exact amounts, percentages, or shares — divide any bill fairly down to ₹1 without opening a spreadsheet.',
-      metricLabel: 'FLEXIBLE MODES',
-      metricValue: '4 Split Ways',
-      num: '01/03',
-    },
-    {
-      tag: 'ZERO DRAMA',
-      icon: Scale,
-      headline: 'Fewer transfers. Zero awkward reminders.',
-      body: 'We do the math so your squad makes the fewest UPI transfers possible to get even after any trip or fest.',
-      metricLabel: 'SETTLE SPEED',
-      metricValue: '1-Tap UPI',
-      num: '02/03',
-    },
-    {
-      tag: 'SQUAD READY',
-      icon: Users,
-      headline: 'Made for trips, fests & late-night dinners.',
-      body: 'Drop an invite link, snap the bill, and keep your whole circle on the same page from day one.',
-      metricLabel: 'ACCESS',
-      metricValue: '100% Private',
-      num: '03/03',
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-[#090B0C] text-[#F5F7F8] flex flex-col relative overflow-x-hidden">
       {/* Subtle ambient fintech glow */}
@@ -200,91 +163,113 @@ export function LandingPage() {
         </section>
 
         <section className="max-w-6xl mx-auto px-4 md:px-6 pb-20 md:pb-28">
-          {/* 3-Card Overlapping Gallery Carousel */}
-          <div className="mt-24">
-            <div className="relative mx-auto max-w-4xl h-[360px] flex items-center justify-center">
-              {featureCards.map((card, idx) => {
-                const offset =
-                  (idx - activeCard + featureCards.length) %
-                  featureCards.length;
-                const isCenter = offset === 0;
-                const isRight = offset === 1;
-                const Icon = card.icon;
+          {/* Google Labs-Style Core Features Grid (Settlr Color Scheme) */}
+          <div className="pt-8">
+            <h2 className="text-center text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#F5F7F8] mb-12">
+              Core Features
+            </h2>
 
-                const positionClass = isCenter
-                  ? 'translate-x-0 scale-100 opacity-100 z-20 bg-[#12161A] border-[#C8FF29]/35 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95),0_0_35px_rgba(200,255,41,0.12)]'
-                  : isRight
-                  ? 'translate-x-[38%] sm:translate-x-[52%] scale-90 opacity-30 z-10 bg-[#0E1114] border-white/[0.06] hover:opacity-55'
-                  : '-translate-x-[38%] sm:-translate-x-[52%] scale-90 opacity-30 z-10 bg-[#0E1114] border-white/[0.06] hover:opacity-55';
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Card 1: Crisp White — Live Multiplayer Splits */}
+              <div className="group rounded-[32px] bg-[#F5F7F2] text-[#0B0D0E] p-7 min-h-[360px] flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+                <div className="relative flex-1 flex flex-col justify-center gap-3 py-4">
+                  <div className="h-12 rounded-2xl bg-[#E9ECE5] px-4 flex items-center">
+                    <div className="h-2.5 w-20 rounded-full bg-[#CBD2C4]" />
+                  </div>
+                  <div className="h-12 rounded-2xl bg-[#E9ECE5] px-4 flex items-center relative">
+                    <div className="h-2.5 w-24 rounded-full bg-[#CBD2C4]" />
+                    <span className="absolute -top-3.5 left-6 px-3 py-1 rounded-full bg-[#C8FF29] text-[#0B0D0E] text-[11px] font-bold shadow-md transition-transform duration-300 group-hover:translate-x-1">
+                      Ansh: paid auto ₹120
+                    </span>
+                  </div>
+                  <div className="h-12 rounded-2xl bg-[#E9ECE5] px-4 flex items-center relative">
+                    <div className="h-2.5 w-16 rounded-full bg-[#CBD2C4]" />
+                    <span className="absolute -top-2 right-2 px-3 py-1 rounded-full bg-[#0B0D0E] text-[#C8FF29] text-[11px] font-bold shadow-md transition-transform duration-300 group-hover:-translate-x-1">
+                      Tanmay: split equal
+                    </span>
+                    <span className="absolute -bottom-3.5 left-12 px-2.5 py-0.5 rounded-full bg-[#34D399] text-[#0B0D0E] text-[10px] font-extrabold shadow-sm">
+                      Manan
+                    </span>
+                  </div>
+                </div>
+                <div className="pt-4">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#4B5563]">
+                    01 · Smart Splits
+                  </div>
+                  <h3 className="text-xl font-extrabold tracking-tight mt-1">
+                    Split faster than replies.
+                  </h3>
+                </div>
+              </div>
 
-                return (
-                  <button
-                    key={card.num}
-                    type="button"
-                    onClick={() => setActiveCard(idx)}
-                    className={`absolute w-[88%] sm:w-[400px] text-left rounded-3xl p-7 transition-all duration-500 ease-out cursor-pointer border ${positionClass}`}
-                  >
-                    <div className="flex items-center justify-between mb-6">
-                      <div className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#C8FF29]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase border border-white/[0.1] bg-white/[0.03] text-[#8B949E]">
-                        {card.tag}
+              {/* Card 2: Electric Lime — Instant Bills & UPI */}
+              <div className="group rounded-[32px] bg-[#C8FF29] text-[#0B0D0E] p-7 min-h-[360px] flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1.5 shadow-[0_24px_60px_rgba(200,255,41,0.18)]">
+                <div className="flex-1 flex items-center justify-center py-2">
+                  <div className="w-full max-w-[230px] rounded-[26px] bg-[#F5F7F2] p-4 shadow-[0_14px_30px_rgba(0,0,0,0.14)] space-y-3 transition-transform duration-300 group-hover:scale-[1.03]">
+                    <div className="h-24 rounded-2xl border-2 border-dashed border-[#0B0D0E]/25 bg-[#0B0D0E]/[0.04] flex flex-col items-center justify-center gap-1">
+                      <span className="text-xs font-mono font-extrabold text-[#0B0D0E]/70">
+                        RECEIPT
+                      </span>
+                      <span className="text-lg font-extrabold font-mono-num text-[#0B0D0E]">
+                        ₹850.00
                       </span>
                     </div>
-
-                    <h3 className="text-xl font-bold tracking-tight leading-snug text-[#F5F7F8]">
-                      {card.headline}
-                    </h3>
-                    <p className="mt-3 text-xs text-[#8B949E] leading-relaxed">
-                      {card.body}
-                    </p>
-
-                    <div className="mt-8 pt-4 border-t border-white/[0.06] flex items-end justify-between">
-                      <div>
-                        <div className="text-[10px] uppercase tracking-wider text-[#656E78]">
-                          {card.metricLabel}
-                        </div>
-                        <div className="text-base font-bold font-mono-num text-[#F5F7F8] mt-0.5">
-                          {card.metricValue}
-                        </div>
-                      </div>
-                      <span className="text-xs font-mono-num text-[#656E78]">
-                        {card.num}
-                      </span>
+                    <div className="h-7 rounded-xl bg-[#0B0D0E]/[0.07] px-3 flex items-center justify-between text-[10px] font-mono font-bold">
+                      <span>UPI ID</span>
+                      <span className="text-[#059669]">READY</span>
                     </div>
-                  </button>
-                );
-              })}
-            </div>
+                    <div className="h-10 rounded-2xl bg-[#0B0D0E] text-[#C8FF29] flex items-center justify-center text-xs font-extrabold tracking-wide">
+                      Pay &amp; Settle →
+                    </div>
+                  </div>
+                </div>
+                <div className="pt-4">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#0B0D0E]/65">
+                    02 · Zero Drama
+                  </div>
+                  <h3 className="text-xl font-extrabold tracking-tight mt-1">
+                    1-tap UPI &amp; WhatsApp.
+                  </h3>
+                </div>
+              </div>
 
-            {/* Carousel Controls */}
-            <div className="mt-6 flex items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveCard(
-                    (c) => (c - 1 + featureCards.length) % featureCards.length
-                  )
-                }
-                aria-label="Previous card"
-                className="h-9 w-9 rounded-full border border-white/[0.1] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/25 transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <span className="text-xs font-mono-num text-[#8B949E]">
-                0{activeCard + 1} / 0{featureCards.length}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveCard((c) => (c + 1) % featureCards.length)
-                }
-                aria-label="Next card"
-                className="h-9 w-9 rounded-full border border-white/[0.1] bg-[#111417] flex items-center justify-center text-[#8B949E] hover:text-[#F5F7F8] hover:border-white/25 transition-colors cursor-pointer"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
+              {/* Card 3: Deep Obsidian/Emerald — Simplified Timeline */}
+              <div className="group rounded-[32px] bg-[#131917] border border-white/[0.08] text-[#F5F7F8] p-7 min-h-[360px] flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
+                <div className="flex-1 flex flex-col justify-center gap-2.5 py-2">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#34D399] mb-1">
+                    SETTLEMENT HISTORY
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.05] border border-white/[0.06] px-4 py-2.5 opacity-60">
+                    <div className="text-xs font-bold">Pizza Night added</div>
+                    <div className="text-[10px] text-[#8B949E]">2h ago · Equal split</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.06] border border-white/[0.08] px-4 py-2.5 opacity-80">
+                    <div className="text-xs font-bold">Debts simplified</div>
+                    <div className="text-[10px] text-[#8B949E]">4 bills → 1 transfer</div>
+                  </div>
+                  <div className="rounded-2xl bg-[#F5F7F8] text-[#0B0D0E] px-4 py-3 shadow-lg flex items-center justify-between transition-transform duration-300 group-hover:scale-[1.03]">
+                    <div>
+                      <div className="text-xs font-extrabold">Settled via UPI ✓</div>
+                      <div className="text-[10px] text-[#4B5563]">Just now · ₹400</div>
+                    </div>
+                    <span className="h-6 w-6 rounded-full bg-[#C8FF29] flex items-center justify-center text-xs font-black">
+                      →
+                    </span>
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/[0.05] px-4 py-2.5 opacity-50">
+                    <div className="text-xs font-bold">Group created</div>
+                    <div className="text-[10px] text-[#8B949E]">Goa Squad</div>
+                  </div>
+                </div>
+                <div className="pt-4">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#34D399]">
+                    03 · Squad Ready
+                  </div>
+                  <h3 className="text-xl font-extrabold tracking-tight mt-1">
+                    Live group math.
+                  </h3>
+                </div>
+              </div>
             </div>
           </div>
         </section>
