@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Check,
   ChevronLeft,
   ChevronRight,
   Scale,
@@ -13,13 +12,71 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SettlrLogo } from '@/components/ui/logo';
+import { HeroRain } from '@/components/landing/HeroRain';
 import { useAuth } from '@/contexts/AuthContext';
+
+const HOVER_TAGS = ['SPLIT', '₹500', 'UPI', 'FAIR', 'PAID', 'SQUAD', 'ZERO DRAMA', 'INSTANT'];
+const HOVER_FONTS = [
+  'font-serif italic',
+  'font-mono',
+  'italic font-black',
+  'font-sans tracking-widest',
+];
+
+function KineticWord({
+  text,
+  baseClass = '',
+  seed = 0,
+}: {
+  text: string;
+  baseClass?: string;
+  seed?: number;
+}) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  return (
+    <span className={`inline-flex flex-wrap justify-center ${baseClass}`}>
+      {text.split('').map((ch, idx) => {
+        if (ch === ' ') {
+          return (
+            <span key={idx} className="inline-block w-[0.28em]">
+              &nbsp;
+            </span>
+          );
+        }
+        const isHovered = hoveredIdx === idx;
+        const tag = HOVER_TAGS[(idx + seed) % HOVER_TAGS.length];
+        const hoverFont = HOVER_FONTS[(idx + seed) % HOVER_FONTS.length];
+        const tilt = (idx + seed) % 2 === 0 ? '-6deg' : '6deg';
+
+        return (
+          <span
+            key={idx}
+            onMouseEnter={() => setHoveredIdx(idx)}
+            onMouseLeave={() => setHoveredIdx(null)}
+            className={`relative inline-block cursor-default transition-all duration-200 select-none ${
+              isHovered ? `${hoverFont} text-[#C8FF29] scale-115` : ''
+            }`}
+            style={{
+              transform: isHovered ? `translateY(-6px) rotate(${tilt})` : undefined,
+            }}
+          >
+            {ch}
+            {isHovered && (
+              <span className="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#C8FF29] px-2 py-0.5 font-mono text-[9px] font-black tracking-wider text-[#090B0C] shadow-[0_6px_18px_rgba(200,255,41,0.45)] z-20">
+                {tag}
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 export function LandingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [phoneTab, setPhoneTab] = useState<'feed' | 'settle'>('feed');
-  const [settled, setSettled] = useState(false);
   const [activeCard, setActiveCard] = useState(0);
 
   const featureCards = [
@@ -90,189 +147,50 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero */}
+      {/* Hero — Centered Kinetic Display + Unlimited Money & UPI Rain */}
       <main className="flex-1 relative z-10">
-        <section className="max-w-6xl mx-auto px-4 md:px-6 pt-14 pb-20 md:pt-24 md:pb-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] text-xs font-medium text-[#C8FF29] mb-6">
-                <Sparkles className="h-3.5 w-3.5" />
-                Built for HackLab &amp; student-led communities
-              </div>
+        <section className="relative overflow-hidden min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 md:px-6 py-20 md:py-28">
+          <HeroRain />
 
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05] text-[#F5F7F8]">
-                Spend together.
-                <br />
-                <span className="text-[#C8FF29]">Settle smarter.</span>
-              </h1>
-
-              <p className="mt-5 text-base md:text-lg text-[#8B949E] max-w-xl leading-relaxed">
-                Group expense management engineered for hackathon teams, college
-                clubs, trips, and events. Split INR bills to the exact paise and
-                settle debts in seconds.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button
-                  size="lg"
-                  className="shadow-[0_0_28px_rgba(200,255,41,0.28)]"
-                  onClick={() =>
-                    navigate(user ? '/dashboard' : '/auth?mode=signup')
-                  }
-                >
-                  {user ? 'Go to Dashboard' : 'Start with HackLab'}
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  onClick={() => navigate('/auth')}
-                >
-                  Sign In
-                </Button>
-              </div>
+          <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/[0.12] bg-[#090B0C]/80 backdrop-blur-md text-xs font-medium text-[#C8FF29] mb-8">
+              <Sparkles className="h-3.5 w-3.5" />
+              Built for HackLab &amp; student-led communities
             </div>
 
-            {/* Interactive Phone Demo */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-[300px] sm:w-[320px] rounded-[44px] border-[6px] border-[#1F242A] bg-[#090B0C] p-3.5 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(200,255,41,0.12)]">
-                {/* Dynamic Island */}
-                <div className="mx-auto mb-3 h-5 w-24 rounded-full bg-[#14171A] border border-white/[0.06]" />
+            <h1 className="text-5xl sm:text-7xl md:text-[88px] font-extrabold tracking-tight leading-[0.98] text-[#F5F7F8] flex flex-col items-center gap-1">
+              <KineticWord text="Spend together." seed={0} />
+              <KineticWord text="Settle smarter." baseClass="text-[#C8FF29]" seed={3} />
+            </h1>
 
-                {/* Screen Content */}
-                <div className="rounded-[30px] bg-[#111417] border border-white/[0.06] p-4 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-[#8B949E]">
-                        HackLab Trip
-                      </div>
-                      <div className="text-sm font-bold text-[#F5F7F8]">
-                        Goa Squad · 5 friends
-                      </div>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#C8FF29]/15 text-[#C8FF29]">
-                      Live Demo
-                    </span>
-                  </div>
+            <p className="mt-7 text-base md:text-lg text-[#B5BCC4] max-w-xl leading-relaxed bg-[#090B0C]/55 backdrop-blur-sm rounded-2xl px-4 py-2">
+              Split INR bills to the exact paise, skip the spreadsheets, and
+              settle debts in 1-tap UPI &amp; WhatsApp.
+            </p>
 
-                  {/* Mini Tab Switcher */}
-                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#090B0C] border border-white/[0.06]">
-                    <button
-                      type="button"
-                      onClick={() => setPhoneTab('feed')}
-                      className={`py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                        phoneTab === 'feed'
-                          ? 'bg-[#1B1F24] text-[#F5F7F8]'
-                          : 'text-[#8B949E]'
-                      }`}
-                    >
-                      Expenses
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPhoneTab('settle')}
-                      className={`py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                        phoneTab === 'settle'
-                          ? 'bg-[#1B1F24] text-[#F5F7F8]'
-                          : 'text-[#8B949E]'
-                      }`}
-                    >
-                      Settle Up
-                    </button>
-                  </div>
-
-                  {phoneTab === 'feed' ? (
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#090B0C]/90 border border-white/[0.05]">
-                        <div>
-                          <div className="text-xs font-medium">Team Dinner</div>
-                          <div className="text-[10px] text-[#8B949E]">
-                            Tanmay paid · Equal
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-xs font-bold font-mono-num">
-                            ₹1,500
-                          </div>
-                          <div className="text-[10px] text-[#34D399]">
-                            ₹300 each
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#090B0C]/90 border border-white/[0.05]">
-                        <div>
-                          <div className="text-xs font-medium">Cab to Venue</div>
-                          <div className="text-[10px] text-[#8B949E]">
-                            Manan paid · 3 people
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-xs font-bold font-mono-num">
-                            ₹600
-                          </div>
-                          <div className="text-[10px] text-[#34D399]">
-                            ₹200 each
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#090B0C]/90 border border-white/[0.05]">
-                        <div>
-                          <div className="text-xs font-medium">Coffee Run</div>
-                          <div className="text-[10px] text-[#8B949E]">
-                            Aman paid · Shares
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-xs font-bold font-mono-num">
-                            ₹450
-                          </div>
-                          <div className="text-[10px] text-[#C8FF29]">
-                            Split fair
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-3 py-2">
-                      <div className="p-3 rounded-xl bg-[#090B0C]/90 border border-white/[0.06] text-center">
-                        <div className="text-[10px] text-[#8B949E]">
-                          Aman owes Tanmay
-                        </div>
-                        <div className="text-2xl font-extrabold font-mono-num text-[#C8FF29] mt-1">
-                          {settled ? '₹0' : '₹600'}
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setSettled((s) => !s)}
-                        className={`w-full py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                          settled
-                            ? 'bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30'
-                            : 'bg-[#C8FF29] text-[#090B0C] hover:bg-[#D8FF61]'
-                        }`}
-                      >
-                        {settled ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" />
-                            Settled via UPI
-                          </>
-                        ) : (
-                          'Mark Paid via UPI'
-                        )}
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* Home Indicator */}
-                <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-white/20" />
-              </div>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Button
+                size="lg"
+                className="shadow-[0_0_32px_rgba(200,255,41,0.3)]"
+                onClick={() =>
+                  navigate(user ? '/dashboard' : '/auth?mode=signup')
+                }
+              >
+                {user ? 'Go to Dashboard' : 'Start with HackLab'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+              <Button
+                size="lg"
+                variant="secondary"
+                onClick={() => navigate('/auth')}
+              >
+                Sign In
+              </Button>
             </div>
           </div>
+        </section>
 
+        <section className="max-w-6xl mx-auto px-4 md:px-6 pb-20 md:pb-28">
           {/* 3-Card Overlapping Gallery Carousel */}
           <div className="mt-24">
             <div className="relative mx-auto max-w-4xl h-[360px] flex items-center justify-center">
