@@ -300,6 +300,113 @@ export function LandingPage() {
               </div>
             </div>
           </div>
+
+          {/* How It Works — 3-Step Flow */}
+          <div className="pt-28 md:pt-32">
+            <div className="text-center max-w-2xl mx-auto mb-14">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#C8FF29] mb-2">
+                How It Works
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F7F8]">
+                Three taps. Zero math.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[
+                {
+                  step: '01',
+                  title: 'Create a squad',
+                  desc: 'Start a group for your trip, hostel room, or hackathon team and share one invite link.',
+                },
+                {
+                  step: '02',
+                  title: 'Drop bills in 3 seconds',
+                  desc: 'Pick Equal, Exact ₹, Percentage, or Shares — Settlr splits down to the exact paise.',
+                },
+                {
+                  step: '03',
+                  title: 'Settle in 1-tap UPI',
+                  desc: 'We simplify messy group debts into the fewest payouts with instant UPI & WhatsApp nudges.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-3xl border border-white/[0.08] bg-[#111417] p-7 hover:border-[#C8FF29]/45 transition-colors flex flex-col justify-between gap-6"
+                >
+                  <span className="font-mono text-4xl font-extrabold text-[#C8FF29]/35">
+                    {item.step}
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-extrabold text-[#F5F7F8]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#8B949E] mt-2 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Built for Every Squad + Final Launch CTA */}
+          <div className="pt-28 md:pt-32">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#34D399] mb-2">
+                Use Cases
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F7F8]">
+                Built for every squad.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+              {[
+                { title: 'Hackathon Teams', desc: 'Track cabs, food, domains, and prize splits cleanly.' },
+                { title: 'Goa & Road Trips', desc: 'Log fuel, stays, and late-night dinners on the move.' },
+                { title: 'Hostel & Flatmates', desc: 'Keep rent, Wi-Fi, and groceries balanced every month.' },
+                { title: 'College Clubs', desc: 'Manage fest expenses and reimbursements with receipts.' },
+              ].map((uc) => (
+                <div
+                  key={uc.title}
+                  className="rounded-2xl border border-white/[0.08] bg-[#0F1214] p-5 hover:border-white/20 transition-colors"
+                >
+                  <h3 className="text-base font-bold text-[#F5F7F8]">{uc.title}</h3>
+                  <p className="text-xs text-[#8B949E] mt-1.5 leading-relaxed">
+                    {uc.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Final CTA Banner */}
+            <div className="relative overflow-hidden rounded-[32px] border border-[#C8FF29]/30 bg-gradient-to-br from-[#141A10] via-[#0E1210] to-[#0B0D0E] px-6 py-14 sm:px-12 text-center shadow-[0_24px_80px_rgba(200,255,41,0.1)]">
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F7F8]">
+                Ready to ditch the spreadsheets?
+              </h2>
+              <p className="text-sm sm:text-base text-[#939CA6] max-w-lg mx-auto mt-3">
+                Free for squads, trips, and communities. Sign in with your HackLab account or email in seconds.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <Button
+                  size="lg"
+                  className="shadow-[0_0_28px_rgba(200,255,41,0.28)]"
+                  onClick={() => navigate(user ? '/dashboard' : '/auth?mode=signup')}
+                >
+                  {user ? 'Open Dashboard' : 'Launch Settlr Free'}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  onClick={() => navigate('/auth')}
+                >
+                  Sign In
+                </Button>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 
