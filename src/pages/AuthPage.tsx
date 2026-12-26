@@ -54,12 +54,24 @@ export function AuthPage() {
         if (signUpErr) throw signUpErr;
         if (data.session) {
           navigate('/dashboard');
-        } else {
-          setMessage(
-            'We sent a verification link to your inbox. Confirm it, then sign in.'
-          );
-          setMode('login');
+          return;
         }
+
+        // Instant sign-in attempt (zero-friction onboarding when email confirmation is disabled)
+        const { data: loginData } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+
+        if (loginData.session) {
+          navigate('/dashboard');
+          return;
+        }
+
+        setMessage(
+          'Account created! Turn off "Confirm email" in Supabase Auth settings for instant sign-in without email verification.'
+        );
+        setMode('login');
       } else {
         const { error: signInErr } = await supabase.auth.signInWithPassword({
           email: email.trim(),
