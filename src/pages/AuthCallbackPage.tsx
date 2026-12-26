@@ -45,10 +45,32 @@ export function AuthCallbackPage() {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const accessToken = hashParams.get('access_token') || searchParams.get('access_token');
     const refreshToken = hashParams.get('refresh_token') || searchParams.get('refresh_token');
-    const errorDesc = hashParams.get('error') || searchParams.get('error');
+    const code = searchParams.get('code');
+    const errorDesc =
+      hashParams.get('error_description') ||
+      hashParams.get('error') ||
+      searchParams.get('error_description') ||
+      searchParams.get('error');
 
     if (errorDesc) {
       setError(errorDesc);
+      return;
+    }
+
+    if (code) {
+      supabase.auth
+        .exchangeCodeForSession(code)
+        .then(({ error: codeErr }) => {
+          if (codeErr) {
+            setError(codeErr.message);
+            return;
+          }
+          window.history.replaceState(null, '', window.location.pathname);
+          navigate('/dashboard', { replace: true });
+        })
+        .catch((err) => {
+          setError(err instanceof Error ? err.message : 'Unable to complete Google sign-in.');
+        });
       return;
     }
 

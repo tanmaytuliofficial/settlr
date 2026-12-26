@@ -248,22 +248,53 @@ export function AuthPage() {
             </div>
           </div>
 
-          <Button
-            type="button"
-            variant="secondary"
-            className="w-full h-11"
-            onClick={() => {
-              const authBase =
-                (import.meta.env.VITE_HACKLAB_AUTH_URL as string | undefined) ||
-                'https://hacklab.scalyth.tech';
-              const callback = `${window.location.origin}/auth/callback`;
-              window.location.href = `${authBase.replace(/\/$/, '')}/sso?redirect=${encodeURIComponent(
-                callback
-              )}&app=settlr`;
-            }}
-          >
-            Continue with HackLab
-          </Button>
+          <div className="space-y-2.5">
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full h-11 flex items-center justify-center gap-2.5"
+              disabled={loading || !isSupabaseConfigured}
+              onClick={async () => {
+                setError(null);
+                setLoading(true);
+                const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+                  provider: 'google',
+                  options: {
+                    redirectTo: `${window.location.origin}/auth/callback`,
+                  },
+                });
+                if (oauthErr) {
+                  setError(oauthErr.message);
+                  setLoading(false);
+                }
+              }}
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z" />
+                <path fill="#34A853" d="M3.6 7.3l3.2 2.3C7.7 7.4 9.7 6 12 6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5c-3.7 0-6.9 2.1-8.4 4.8z" />
+                <path fill="#FBBC05" d="M12 21.5c2.5 0 4.6-.8 6.1-2.3l-2.9-2.4c-.8.6-1.8 1-3.2 1-2.4 0-4.5-1.6-5.2-3.8l-3.2 2.5c1.5 3 4.6 5 8.4 5z" />
+                <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.2-1 2.2-2.2 2.9l2.9 2.4c1.7-1.6 2.9-4 2.9-7.6z" />
+              </svg>
+              Continue with Google
+            </Button>
+
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full h-11"
+              onClick={() => {
+                const authBase =
+                  (import.meta.env.VITE_HACKLAB_AUTH_URL as string | undefined) ||
+                  'https://hacklab.scalyth.tech';
+                const callback = `${window.location.origin}/auth/callback`;
+                window.location.href = `${authBase.replace(/\/$/, '')}/sso?redirect=${encodeURIComponent(
+                  callback
+                )}&app=settlr`;
+              }}
+            >
+              Continue with HackLab
+            </Button>
+          </div>
 
           <div className="mt-6 text-center text-xs text-[#8B949E]">
             {mode === 'login' ? (
